@@ -2,305 +2,446 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MC Bot</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MC Bot">
-<meta name="theme-color" content="#121417">
+<meta name="theme-color" content="#111215">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <style>
+/* Farbe bedeutet hier immer einen Zustand: gruen = laeuft, gelb = wartet/Achtung, rot = aus/gefaehrlich, blau = Lobby */
 :root{
-  --bg:#121417;--karte:#1b1f24;--karte2:#22272e;--rand:#2d343c;--text:#e8eaed;--grau:#8b949e;
-  --gruen:#4caf50;--gelb:#f2b544;--rot:#e5534b;--blau:#4a90e2;--lila:#a371f7;
-  --safe-top:env(safe-area-inset-top);--safe-bot:env(safe-area-inset-bottom);
+  color-scheme:dark;
+  --bg:#111215;--karte:#1a1c21;--karte2:#25282f;--rand:#30343d;--text:#f3f4f6;--grau:#a0a6b1;
+  --gruen:#3ccb82;--gelb:#f4c04e;--rot:#ff6a5f;--blau:#6aa5ff;--lila:#6aa5ff;
+  --reihe1:#2fb573;--reihe2:#4a8ff0;
+  --papier:#f2e6cb;--tinte:#2c2217;
+  --oben:env(safe-area-inset-top,0px);--unten:env(safe-area-inset-bottom,0px);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Segoe UI,Roboto,sans-serif}
-body{padding-top:var(--safe-top);padding-bottom:calc(70px + var(--safe-bot))}
-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
-header h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.5px}
-.pill{display:flex;align-items:center;gap:8px;border:1px solid var(--grau);border-radius:20px;padding:6px 12px;font-weight:700;font-size:14px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--grau)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:620px;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;padding-bottom:calc(88px + var(--unten));overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:active{opacity:.65}
+:focus-visible{outline:2px solid var(--blau);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- Kopf der Unterseiten ---- */
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(14px + var(--oben)) 16px 10px}
+header .zeile1{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-size:32px;line-height:1.1;font-weight:750;letter-spacing:-.025em}
+body[data-s=home] header{display:none}
+.pill{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--grau);white-space:nowrap}
+.dot{width:9px;height:9px;background:var(--z)}
+body{--z:var(--grau)}body[data-z=an]{--z:var(--gruen)}body[data-z=pause]{--z:var(--gelb)}body[data-z=aus]{--z:var(--rot)}
+.seg{display:flex;background:var(--karte);border-radius:11px;padding:3px;gap:2px}
+.seg:empty{display:none}
+#segs{margin-top:12px}
+.seg button{flex:1;min-height:36px;padding:0 10px;border-radius:8px;color:var(--grau);font-size:14px;font-weight:600;white-space:nowrap}
+.seg button.an{background:var(--karte2);color:var(--text)}
+.karte .seg{background:var(--bg)}
+.zahl{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--rot);color:#2a0704;font-size:11px;line-height:18px;font-weight:700;text-align:center;font-style:normal}
+
+/* ---- Startbild ---- */
+.held{position:relative;overflow:hidden;height:calc(318px + var(--oben));padding:calc(14px + var(--oben)) 20px 0;background:linear-gradient(#10131c,#1d2438 55%,#3a4768)}
+[data-z=an] .held{background:linear-gradient(#0b1a1a,#123c37 50%,#3d9a78)}
+[data-z=pause] .held{background:linear-gradient(#17131f,#4a2a3c 50%,#d28a52)}
+[data-z=aus] .held{background:linear-gradient(#101114,#1e2026 55%,#373a43)}
+.held canvas{position:absolute;right:0;bottom:0;width:420px;height:222px;image-rendering:pixelated}
+[data-z=aus] .held canvas{filter:grayscale(.85) brightness(.7)}
+.held .marke{position:relative;display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:#ffffffc9}
+.held .marke span:last-child{font-variant-numeric:tabular-nums;font-weight:500}
+.held h1{position:relative;margin-top:16px;font-size:44px;line-height:1.02;font-weight:800;letter-spacing:-.035em;color:#fff}
+.held p{position:relative;margin-top:6px;font-size:16px;font-weight:500;color:#ffffffd9}
+.band{display:grid;grid-template-columns:repeat(4,1fr);background:var(--karte)}
+.band div{padding:14px 4px 13px;text-align:center}
+.band b{display:block;font-size:21px;line-height:1.15;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.band span{font-size:13px;color:var(--grau)}
+
 main{padding:0 16px}
 .seite{display:none}.seite.aktiv{display:block}
-.karte{background:var(--karte);border:1px solid var(--rand);border-radius:16px;padding:14px;margin-top:12px}
-.karte h2{margin:0 0 10px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
-.karte h2 small{color:var(--grau);font-weight:500;font-size:12px}
-.knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.knoepfe button{border:0;border-radius:14px;padding:18px 0;font-size:18px;font-weight:800;color:#fff;font-family:inherit}
-.knoepfe button:active{opacity:.7}
-.hinweis{color:var(--grau);text-align:center;font-size:13px;min-height:18px;margin-top:8px}
-.kacheln{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kachel{background:var(--karte2);border-radius:12px;padding:12px}
-.kachel b{display:block;font-size:24px;font-weight:800}
-.kachel span{color:var(--grau);font-size:12px}
-.zeile{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#c9d1d9;padding:3px 0;border-bottom:1px solid #20262d;word-break:break-word}
-.zeile time{color:var(--grau);margin-right:6px}
-.zeile mark{background:#f2b54433;color:var(--gelb);border-radius:3px;padding:0 2px}
-.leer{color:var(--grau);font-size:14px}
-input[type=search],input[type=text]{width:100%;background:var(--karte2);border:1px solid var(--rand);border-radius:10px;color:var(--text);padding:10px 12px;font-size:15px;font-family:inherit}
-.filter{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.filter button{background:var(--karte2);color:var(--grau);border:1px solid var(--rand);border-radius:16px;padding:5px 11px;font-size:13px;font-family:inherit}
-.filter button.an{color:#fff;border-color:var(--blau);background:#4a90e233}
-nav{position:fixed;left:0;right:0;bottom:0;background:#16191dee;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--rand);display:flex;padding-bottom:var(--safe-bot)}
-nav button{flex:1;background:none;border:0;color:var(--grau);padding:9px 0 7px;font-size:10.5px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
-nav button svg{width:22px;height:22px}
-nav button.aktiv{color:var(--gruen)}
-nav .badge{position:absolute;top:4px;left:55%;background:var(--rot);color:#fff;border-radius:9px;font-size:10px;padding:0 5px;min-width:16px;display:none}
-.banner{position:fixed;left:12px;right:12px;top:calc(10px + var(--safe-top));background:var(--gelb);color:#1b1300;border-radius:14px;padding:14px;font-weight:800;z-index:9;display:none;box-shadow:0 8px 30px #0008}
-.diagramm svg{width:100%;height:auto;display:block}
-.diagramm text{fill:var(--grau);font-size:10px;font-family:inherit}
-.legende{display:flex;gap:12px;color:var(--grau);font-size:12px;margin-top:6px}
-.legende i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-.seg{display:flex;background:var(--karte2);border-radius:10px;padding:3px;gap:3px}
-.seg button{flex:1;background:none;border:0;color:var(--grau);padding:6px;border-radius:8px;font-family:inherit;font-size:13px}
-.seg button.an{background:var(--rand);color:var(--text)}
+#s-home{margin:0 -16px}#s-home>.innen{padding:0 16px}
+
+/* ---- Bausteine ---- */
+.karte{background:var(--karte);border-radius:18px;padding:16px;margin-top:14px}
+.karte h2,.titel{font-size:18px;line-height:1.25;font-weight:700;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.titel{margin:28px 2px 10px}
+h2 small{font-size:14px;font-weight:500;color:var(--grau);letter-spacing:0}
+h2 a,h2 button.link{font-size:14px;font-weight:600;color:var(--blau);min-height:32px}
+.knopf{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;padding:0 14px;border-radius:14px;background:var(--karte2);font-size:16px;font-weight:650}
+.knopf.haupt{background:var(--text);color:#15161a}
+.knopf.gut{background:var(--gruen);color:#06210f}
+.knopf.weg{background:var(--rot);color:#2a0704}
+.knopf:disabled{opacity:.45;cursor:default}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.steuer{display:grid;gap:10px;margin-top:14px}
+#haupt{display:flex;gap:10px}
+#haupt .knopf{min-height:58px;font-size:18px;font-weight:700}
+.werkzeug{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.werkzeug button{display:grid;justify-items:center;gap:5px;padding:11px 0 9px;border-radius:14px;background:var(--karte);font-size:13px;font-weight:550;color:var(--grau)}
+.werkzeug svg{color:var(--text)}
+.werkzeug .rot svg{color:var(--rot)}
+.hinweis{color:var(--grau);font-size:14px;margin-top:10px}
+.hinweis:empty{display:none}
+.leer{color:var(--grau);font-size:15px}
+.warnung{background:#f4c04e1f;color:var(--gelb);border-radius:12px;padding:11px 13px;font-size:14px;margin-top:12px}
+
+/* ---- Buch (sieht aus wie eine Buchseite) ---- */
+.offen{background:var(--papier);color:var(--tinte);border-radius:6px;padding:18px 18px 16px;margin-top:14px;box-shadow:inset 0 0 0 3px #d9c69c}
+.offen h2{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:#7a6239;margin-bottom:8px}
+.offen p{font-size:19px;line-height:1.35;font-weight:550;white-space:pre-line;overflow-wrap:anywhere}
+.offen .zwei{margin-top:16px}
+.offen .knopf{border-radius:6px;color:#fff;font-weight:750}
+#buchJa{background:#1f7d45}#buchNein{background:#b3362b}
+
+/* ---- Lobbys ---- */
+.lobbys{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:10px}
+.lobbys button{height:46px;border-radius:10px;background:var(--karte2);font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.lobbys button.an{background:var(--gruen);color:#06210f;font-weight:800}
+
+/* ---- Bildschirm ---- */
+.schirm{position:relative;border-radius:18px;overflow:hidden;background:var(--karte);min-height:120px}
+.schirm .leer{padding:44px 20px;text-align:center}
+#shotBild{display:none;width:100%;cursor:zoom-in}
+#shotBild.gross{position:fixed;inset:0;z-index:20;width:100%;height:100%;object-fit:contain;background:#000;cursor:zoom-out}
+.reiter{display:flex;gap:7px;overflow-x:auto;margin:10px -16px 0;padding:0 16px;scrollbar-width:none}
+.reiter::-webkit-scrollbar{display:none}
+.reiter:empty{display:none}
+.reiter button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;background:var(--karte);color:var(--grau);font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reiter button.an{background:var(--text);color:#15161a}
+
+/* ---- Reihen ---- */
+.liste{background:var(--karte);border-radius:18px;overflow:hidden}
+.reihe{display:flex;align-items:center;gap:13px;width:100%;min-height:62px;padding:10px 16px;text-align:left}
+.reihe+.reihe{border-top:1px solid var(--rand)}
+.reihe>span:nth-child(2){flex:1}
+.reihe b{display:block;font-weight:600}
+.reihe small{display:block;font-size:14px;color:var(--grau)}
+.schalter{flex:none;width:48px;height:29px;border-radius:15px;background:#4a4f5a;position:relative;transition:background .18s}
+.schalter::after{content:"";position:absolute;left:3px;top:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:transform .18s}
+[aria-checked=true] .schalter,input:checked+.schalter{background:var(--gruen)}
+[aria-checked=true] .schalter::after,input:checked+.schalter::after{transform:translateX(19px)}
+
+/* ---- Log ---- */
+.tag{margin:22px 2px 8px;font-size:15px;font-weight:700}
+.tag:first-child{margin-top:4px}
+.zeile{display:grid;grid-template-columns:auto 7px 1fr;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid #23262d;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.tag+.zeile,.zeile:first-child{border-top:0}
+.zeile time{color:var(--grau);font-size:13px;font-variant-numeric:tabular-nums}
+.zeile i{width:7px;height:7px;background:var(--p,#4a4f5a);transform:translateY(-1px)}
+mark{background:#f4c04e33;color:var(--gelb);border-radius:3px;padding:0 2px}
+
+/* ---- Chat ---- */
 .schreiben{display:flex;gap:8px}
-.schreiben input{flex:1;background:var(--karte2);border:1px solid var(--rand);border-radius:10px;color:var(--text);padding:12px;font-size:16px;font-family:inherit;min-width:0}
-.schreiben button{background:var(--gruen);color:#fff;border:0;border-radius:10px;padding:0 16px;font-weight:800;font-size:15px;font-family:inherit}
-.zeile.ich{color:var(--gruen)}
-.buch{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #20262d}
-.buch .ic{font-size:22px}
-label.einst{display:block;color:var(--grau);font-size:13px;margin:12px 0 6px}
-.held{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1.1}
-.held small{font-size:15px;color:var(--grau);font-weight:600;letter-spacing:0;margin-left:6px}
-.unter{color:var(--grau);font-size:13px;margin-top:4px}
+input[type=search],input[type=text],input[type=url]{width:100%;min-height:50px;padding:0 15px;border:1px solid transparent;border-radius:14px;background:var(--karte);font-size:16px;appearance:none}
+input::placeholder{color:#868d99}
+input:focus{outline:0;border-color:var(--blau)}
+.schreiben button{flex:none;width:52px;display:grid;place-items:center;border-radius:14px;background:var(--text);color:#15161a}
+.blase{max-width:86%;width:fit-content;margin-top:8px;padding:9px 13px 10px;border-radius:16px 16px 16px 5px;background:var(--karte);overflow-wrap:anywhere}
+.blase .von{display:flex;gap:8px;align-items:baseline;font-size:13px;color:var(--grau)}
+.blase .von b{color:var(--text);font-weight:650}
+.blase.ich{margin-left:auto;border-radius:16px 16px 5px 16px;background:#1d4a35}
+.blase.ich .von{color:#a9cdb9}
+
+/* ---- Meldungen ---- */
+.meldung{display:grid;grid-template-columns:42px 1fr;gap:13px;padding:12px 0;border-top:1px solid #23262d}
+.tag+.meldung{border-top:0}
+.meldung .bild{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;background:var(--karte);color:var(--p,var(--text))}
+.meldung .kopf{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.meldung b{font-weight:650}
+.meldung time{font-size:13px;color:var(--grau);font-variant-numeric:tabular-nums}
+.meldung p{font-size:15px;color:#c9cdd5;overflow-wrap:anywhere}
+
+/* ---- Diagramme ---- */
+.diagramm svg.d{width:100%;height:auto;display:block}
+.diagramm text{fill:var(--grau);font-size:11.5px;font-family:inherit;font-variant-numeric:tabular-nums}
+.legende{display:flex;gap:16px;color:var(--grau);font-size:14px;margin-top:10px}
+.legende i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.pixel{display:block;height:56px;width:auto;fill:var(--text)}
+.alt .pixel{fill:#7b818d}
+.unter{color:var(--grau);font-size:15px;margin-top:10px}
 .auf{color:var(--gruen)}.ab{color:var(--rot)}
-.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
-.werte div{background:var(--karte2);border-radius:10px;padding:8px}
-.werte b{display:block;font-size:17px}.werte span{color:var(--grau);font-size:11px}
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 10px}
+.werte b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.werte span{color:var(--grau);font-size:13px}
 .chartbox{position:relative;touch-action:pan-y}
-.tip{position:absolute;top:0;pointer-events:none;background:#0d1014ee;border:1px solid var(--rand);border-radius:8px;padding:5px 8px;font-size:12px;white-space:nowrap;display:none;transform:translateX(-50%)}
-.tip b{font-size:14px}
-.spiel{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:8px;font-size:13px;padding:3px 0}
-.spiel .bar{height:10px;border-radius:0 4px 4px 0;background:var(--grau);opacity:.55}
-.spiel.bw .bar{background:var(--gruen);opacity:1}.spiel.bw{font-weight:700}
-.spiel span:last-child{text-align:right;color:var(--grau)}
-#shotBild{width:100%;border-radius:10px;display:none;cursor:zoom-in}
-#shotBild.gross{position:fixed;inset:0;z-index:20;width:100%;height:100%;object-fit:contain;background:#000;border-radius:0;cursor:zoom-out}
-.regler{padding:9px 0;border-bottom:1px solid #20262d}
-.regler .kopf{display:flex;justify-content:space-between;gap:10px;font-size:14px}
-.regler .kopf b{white-space:nowrap;color:var(--gruen)}
+.tip,#tipp{pointer-events:none;background:#050608;border:1px solid var(--rand);border-radius:9px;padding:6px 10px;font-size:13px;white-space:nowrap;display:none;transform:translateX(-50%)}
+.tip{position:absolute;top:0}
+#tipp{position:fixed;z-index:8}
+.tip b{font-size:15px}
+.spiel{display:grid;grid-template-columns:112px 1fr 56px;align-items:center;gap:10px;font-size:15px;padding:5px 0}
+.spiel .bar{height:10px;border-radius:0 4px 4px 0;background:#5b616d}
+.spiel.bw .bar{background:var(--reihe1)}
+.spiel span:last-child{text-align:right;color:var(--grau);font-variant-numeric:tabular-nums}
+
+/* ---- Regler ---- */
+.gruppe{background:var(--karte);border-radius:18px;margin-top:10px;padding:0 16px}
+.gruppe summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-weight:650;cursor:pointer;list-style:none}
+.gruppe summary::-webkit-details-marker{display:none}
+.gruppe summary svg{color:var(--grau);transition:transform .18s}
+.gruppe[open] summary svg{transform:rotate(90deg)}
+.gruppe summary em{margin-left:auto;margin-right:10px;font-style:normal;font-size:14px;font-weight:500;color:var(--gelb)}
+.regler{padding:13px 0;border-top:1px solid var(--rand)}
+.regler .kopf{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;line-height:1.35}
+.regler .wert{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:14px;margin-top:8px}
+.regler .kopf b{flex:none;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .regler .kopf b.anders{color:var(--gelb)}
-.regler small{color:var(--grau);font-size:11px}
-.regler input[type=range]{width:100%;margin:6px 0 0;accent-color:var(--gruen)}
-.regler.schalter{display:flex;justify-content:space-between;align-items:center}
-.regler.schalter input{width:22px;height:22px;accent-color:var(--gruen)}
-.gruppe{margin:16px 0 2px;font-weight:700;color:var(--grau);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
-.knopfklein{background:var(--karte2);color:var(--text);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;font-size:14px;font-family:inherit;margin-top:10px}
-.lobbys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.lobbys button{background:var(--karte2);color:var(--text);border:1px solid var(--rand);border-radius:10px;padding:12px 0;font-size:16px;font-weight:700;font-family:inherit}
-.lobbys button:active{opacity:.7}
-.offen{border-color:var(--gelb)}
-.offen p{margin:0;white-space:pre-line;word-break:break-word;font-size:15px}
-.warnung{background:#f2b54422;color:var(--gelb);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
-.lobbys button.an{border-color:var(--gruen);color:var(--gruen)}
+.regler .wert button{width:40px;height:40px;border-radius:10px;background:var(--karte2);font-size:20px;line-height:1}
+.regler input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:none;touch-action:pan-y}
+.regler input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--text) var(--p),#434853 var(--p))}
+.regler input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--text) var(--p),#434853 var(--p))}
+.regler input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9.5px;border-radius:50%;background:#fff;border:0}
+.regler input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0}
+.regler .std{min-height:32px;margin-top:4px;font-size:14px;color:var(--blau);font-weight:550}
+label.regler{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:15px;cursor:pointer}
+label.regler input{position:absolute;opacity:0;width:0}
+label.regler input:focus-visible+.schalter{outline:2px solid var(--blau);outline-offset:2px}
+label.einst{display:block;font-size:15px;font-weight:600;margin:18px 0 7px}
+.karte input[type=text],.karte input[type=url]{background:var(--bg)}
+.karte .knopf{margin-top:10px}
+
+/* ---- Leiste unten ---- */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;max-width:620px;margin:0 auto;padding:0 6px var(--unten);background:#16181c;border-top:1px solid var(--rand)}
+nav button{position:relative;flex:1;display:grid;justify-items:center;gap:3px;padding:10px 0 9px;font-size:11.5px;font-weight:600;color:#8d94a0}
+nav svg{width:25px!important;height:25px!important}
+nav button.aktiv{color:var(--text)}
+nav button.aktiv::before{content:"";position:absolute;top:-1px;width:26px;height:3px;background:var(--z)}
+nav .zahl{position:absolute;top:5px;left:calc(50% + 5px);display:none}
+
+/* ---- Einblendungen ---- */
+.banner{position:fixed;left:12px;right:12px;top:calc(10px + var(--oben));z-index:9;max-width:596px;margin:0 auto;display:none;align-items:center;gap:12px;width:calc(100% - 24px);padding:15px 16px;border-radius:14px;background:var(--gelb);color:#241a02;font-size:17px;font-weight:700;text-align:left;box-shadow:0 10px 34px #000a;animation:rein .22s ease-out}
+#cmdHinweis{position:fixed;left:16px;right:16px;bottom:calc(82px + var(--unten));z-index:7;margin:0 auto;max-width:560px;width:fit-content;padding:11px 17px;border-radius:12px;background:var(--text);color:#15161a;font-size:15px;font-weight:600;box-shadow:0 8px 28px #0009;animation:rein .2s ease-out}
+@keyframes rein{from{opacity:0;transform:translateY(8px)}}
+dialog{width:min(calc(100% - 40px),400px);padding:22px;border:0;border-radius:20px;background:#23262d;color:var(--text)}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:21px;font-weight:750;letter-spacing:-.015em}
+dialog p{margin:8px 0 20px;color:#c9cdd5;white-space:pre-line;overflow-wrap:anywhere}
+dialog .knopf:first-child{background:#363b45}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
-<div class="banner" id="banner">📖 Buch erkannt!</div>
+<body data-s="home" data-z="warte">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-start" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.500 7v8.500a1 1 0 0 1-1 1H15v-6H9v6H4.500a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11.500H10L5.500 20v-3.500H4z"/></symbol>
+<symbol id="i-glocke" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 8 2.500 8h-17S6 15 6 9M10 20.500a2.300 2.300 0 0 0 4 0"/></symbol>
+<symbol id="i-statistik" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20V9.500"/></symbol>
+<symbol id="i-regler" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.700"/><circle cx="9" cy="17" r="2.700"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.500"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15L19 12z" fill="currentColor"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+<symbol id="i-esc" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="i-neu" viewBox="0 0 24 24"><path d="M20 11.500a8 8 0 1 0-2.300 6M20 5v6.500h-6.500"/></symbol>
+<symbol id="i-puls" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+<symbol id="i-weiter" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+<symbol id="i-pfeil" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-buch" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.500 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/></symbol>
+<symbol id="i-geschenk" viewBox="0 0 24 24"><path d="M4 11h16v9.500H4zM3 7h18v4H3zM12 7v13.500M12 7S11 3 8.500 3 6.500 7 12 7s6-4 3.500-4S12 7 12 7"/></symbol>
+<symbol id="i-stecker" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></symbol>
+<symbol id="i-brief" viewBox="0 0 24 24"><path d="M3.500 6h17v12.500h-17zM4 6.500l8 6.500 8-6.500"/></symbol>
+<symbol id="i-mond" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></symbol>
+<symbol id="i-stumm" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+<symbol id="i-warnung" viewBox="0 0 24 24"><path d="M12 4 2.800 19.500h18.400zM12 10v4.500M12 17v.100"/></symbol>
+<symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></symbol>
+<symbol id="i-kamera" viewBox="0 0 24 24"><path d="M3.500 7.500H8L9.500 5h5L16 7.500h4.500v12h-17z"/><circle cx="12" cy="13" r="3.500"/></symbol>
+<symbol id="i-aus" viewBox="0 0 24 24"><path d="M12 3v8M6.500 6.500a8 8 0 1 0 11 0"/></symbol>
+<symbol id="i-senden" viewBox="0 0 24 24"><path d="M12 20V5M5.500 11 12 4.500l6.500 6.500"/></symbol>
+</defs></svg>
+
+<button class="banner" id="banner"><svg class="i"><use id="bannerBild" href="#i-buch"/></svg><span id="bannerText"></span></button>
+<div id="cmdHinweis" class="hinweis" role="status"></div>
+<div id="tipp"></div>
+<dialog id="dlg" aria-labelledby="dlgTitel"><h2 id="dlgTitel"></h2><p id="dlgText"></p><div class="zwei"><button class="knopf" id="dlgNein">Abbrechen</button><button class="knopf haupt" id="dlgJa"></button></div></dialog>
+
 <header>
-  <h1>MC Bot</h1>
-  <div class="pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">Lädt …</span></div>
+  <div class="zeile1"><h1 id="seitenTitel">MC Bot</h1><div class="pill"><span class="dot"></span><span id="statusText">Lädt …</span></div></div>
+  <div class="seg" id="segs"></div>
 </header>
+
 <main>
-  <!-- ===== Übersicht ===== -->
+  <!-- ===== Start ===== -->
   <section class="seite aktiv" id="s-home">
-    <div class="knoepfe">
-      <button style="background:var(--gelb)" data-cmd="pause">Pause</button>
-      <button style="background:var(--gruen)" data-cmd="weiter">Weiter</button>
-      <button style="background:var(--blau)" data-cmd="status">Status</button>
-      <button style="background:var(--rot)" data-cmd="stop">Stop</button>
+    <div class="held">
+      <canvas id="szene" width="140" height="74" aria-hidden="true"></canvas>
+      <div class="marke"><span>MC Bot</span><span id="statZeit"></span></div>
+      <h1 id="heldStatus">Lädt …</h1>
+      <p id="heldUnter"></p>
     </div>
-    <div class="knoepfe">
-      <button style="background:#5b6470;font-size:16px" data-cmd="esc">⎋ ESC drücken</button>
-      <button style="background:#46557f;font-size:16px" data-cmd="neustart">↻ Bot neu starten</button>
+    <div class="band">
+      <div><b id="kNachr">–</b><span>Nachrichten</span></div>
+      <div><b id="kLobby">–</b><span>Lobbys</span></div>
+      <div><b id="kBuch">–</b><span>Bücher</span></div>
+      <div><b id="kLauf">–</b><span>Laufzeit</span></div>
     </div>
-    <div class="hinweis" id="cmdHinweis"></div>
-
-    <div class="karte offen" id="buchKarte" style="display:none">
-      <h2>📖 Buch ist offen</h2>
-      <p id="buchText"></p>
-      <div class="knoepfe" id="buchKnoepfe">
-        <button id="buchJa" style="background:var(--gruen)">YES</button>
-        <button id="buchNein" style="background:var(--rot)">NO</button>
+    <div class="innen">
+      <div class="offen" id="buchKarte" style="display:none">
+        <h2><svg class="i"><use href="#i-buch"/></svg>Ein Buch ist offen</h2>
+        <p id="buchText"></p>
+        <div class="zwei" id="buchKnoepfe"><button class="knopf" id="buchJa">YES</button><button class="knopf" id="buchNein">NO</button></div>
       </div>
-    </div>
 
-    <div class="karte">
-      <h2>Lobby &amp; Buch <small id="modOrt">nur mit der Mod</small></h2>
-      <button id="btnVerbinden" class="knopfklein" style="display:none;width:100%;margin:0 0 10px;color:var(--gelb)">🔌 Mit Hypixel verbinden</button>
-      <div class="knoepfe" style="margin-top:0">
-        <button id="btnLobby" style="background:var(--blau);font-size:16px">Nächste Lobby</button>
-        <button id="btnYes" style="background:#2f6f4f;font-size:16px">📖 YES klicken</button>
+      <div class="steuer">
+        <div id="haupt">
+          <button class="knopf haupt" id="btnWeiter" data-cmd="weiter"><svg class="i"><use href="#i-play"/></svg>Bot starten</button>
+          <button class="knopf haupt" id="btnPause" data-cmd="pause"><svg class="i"><use href="#i-pause"/></svg>Pausieren</button>
+        </div>
+        <button class="knopf" id="btnVerbinden" style="display:none"><svg class="i"><use href="#i-stecker"/></svg>Mit Hypixel verbinden</button>
+        <div class="werkzeug">
+          <button data-cmd="esc"><svg class="i"><use href="#i-esc"/></svg>ESC</button>
+          <button data-cmd="status"><svg class="i"><use href="#i-puls"/></svg>Status</button>
+          <button data-cmd="neustart"><svg class="i"><use href="#i-neu"/></svg>Neustart</button>
+          <button data-cmd="stop" class="rot"><svg class="i"><use href="#i-stop"/></svg>Beenden</button>
+        </div>
       </div>
-      <div class="lobbys" id="lobbyWahl"></div>
-      <div class="hinweis" id="modHinweis" aria-live="polite"></div>
-    </div>
 
-    <div class="karte">
-      <h2>PC <small id="pcStatus"></small></h2>
-      <div class="knoepfe" style="margin-top:0">
-        <button id="btnSparen" style="background:#2f6f4f">🌙 Energie sparen</button>
-        <button id="btnAus" style="background:#5a2a2a">⏻ PC ausschalten</button>
+      <div class="karte">
+        <h2>Lobby <small id="modOrt"></small></h2>
+        <div class="zwei">
+          <button class="knopf" id="btnLobby">Nächste<svg class="i"><use href="#i-weiter"/></svg></button>
+          <button class="knopf" id="btnYes"><svg class="i"><use href="#i-buch"/></svg><span id="btnYesText">YES klicken</span></button>
+        </div>
+        <div class="lobbys" id="lobbyWahl"></div>
+        <div class="hinweis" id="modHinweis" aria-live="polite"></div>
       </div>
-      <button id="btnAbbrechen" class="knopfklein" style="display:none;width:100%;color:var(--gelb)">Herunterfahren abbrechen</button>
-    </div>
 
-    <div class="karte">
-      <h2>Bildschirm <small id="shotZeit"></small></h2>
-      <img id="shotBild" alt="Screenshot vom PC">
-      <p class="leer" id="shotLeer">Noch kein Screenshot. Der Bot schickt jede Stunde einen.</p>
-      <div class="filter" id="shotListe"></div>
-      <button class="knopfklein" data-cmd="screenshot" style="width:100%">📷 Jetzt Screenshot machen</button>
-    </div>
-
-    <div class="karte">
-      <h2>Heute <small id="statZeit"></small></h2>
-      <div class="kacheln">
-        <div class="kachel"><b id="kNachr">–</b><span>Nachrichten</span></div>
-        <div class="kachel"><b id="kLobby">–</b><span>Lobby-Wechsel</span></div>
-        <div class="kachel"><b id="kBuch">–</b><span>Bücher</span></div>
-        <div class="kachel"><b id="kLauf">–</b><span>Laufzeit</span></div>
+      <h2 class="titel">Bildschirm <small id="shotZeit"></small></h2>
+      <div class="schirm">
+        <img id="shotBild" alt="Screenshot vom PC">
+        <p class="leer" id="shotLeer">Noch kein Screenshot.</p>
       </div>
-      <div class="hinweis" id="botZustand" style="text-align:left;margin-top:10px"></div>
-    </div>
+      <div class="reiter" id="shotListe"></div>
+      <button class="knopf" data-cmd="screenshot" style="margin-top:10px"><svg class="i"><use href="#i-kamera"/></svg>Neuer Screenshot</button>
 
-    <div class="karte diagramm">
-      <h2>Aktivität <div class="seg" id="zeitraum"><button data-h="12" class="an">12h</button><button data-h="24">24h</button><button data-h="168">7 Tage</button></div></h2>
-      <div id="chartAktiv"></div>
-      <div class="legende"><span><i style="background:var(--gruen)"></i>Nachrichten</span><span><i style="background:var(--blau)"></i>Lobby-Wechsel</span></div>
-    </div>
+      <h2 class="titel">PC <small id="pcStatus"></small></h2>
+      <div class="liste">
+        <button class="reihe" id="btnSparen" role="switch" aria-checked="false"><svg class="i"><use href="#i-mond"/></svg><span><b>Energie sparen</b><small>Bildschirme aus, PC gedrosselt</small></span><span class="schalter"></span></button>
+        <button class="reihe" id="btnAus"><svg class="i" style="color:var(--rot)"><use href="#i-aus"/></svg><span><b>PC ausschalten</b><small>Fährt nach 60 Sekunden herunter</small></span></button>
+      </div>
+      <button id="btnAbbrechen" class="knopf" style="display:none;margin-top:10px;background:var(--gelb);color:#241a02">Herunterfahren abbrechen</button>
 
-    <div class="karte diagramm">
-      <h2>Lobbys <small>wie oft besucht</small></h2>
-      <div id="chartFelder"></div>
-    </div>
-
-    <div class="karte">
-      <h2>Letzte Aktionen</h2>
+      <h2 class="titel">Zuletzt <button class="link" id="ganzesLog">Ganzes Log</button></h2>
       <div id="kurzLog"></div>
     </div>
   </section>
 
-  <!-- ===== Log ===== -->
-  <section class="seite" id="s-log">
-    <div class="karte">
-      <input type="search" id="logSuche" placeholder="Log durchsuchen …">
-      <div class="filter" id="logFilter">
-        <button data-f="" class="an">Alles</button>
-        <button data-f="Sende">Nachrichten</button>
-        <button data-f="Feldwechsel">Feldwechsel</button>
-        <button data-f="Lobby">Lobby</button>
-        <button data-f="Buch">Buch</button>
-        <button data-f="Pause">Pausen</button>
-        <button data-f="Befehl">Befehle</button>
-        <button data-f="Statistik">Statistik</button>
-      </div>
+  <!-- ===== Chat ===== -->
+  <section class="seite" id="s-chat">
+    <form id="schreibForm" class="schreiben">
+      <input type="text" id="schreibText" maxlength="100" placeholder="Nachricht oder /befehl" autocomplete="off" enterkeyhint="send" aria-label="Nachricht">
+      <button type="submit" aria-label="Senden"><svg class="i"><use href="#i-senden"/></svg></button>
+    </form>
+    <div class="reiter" id="schnell">
+      <button type="button" data-t="/hub">/hub</button>
+      <button type="button" data-t="/bedwars">/bedwars</button>
+      <button type="button" data-t="Thank you so much!">Thank you so much!</button>
+      <button type="button" data-t="ty!">ty!</button>
     </div>
-    <div class="karte"><h2>Bot-Log <small id="logAnzahl"></small></h2><div id="logListe"></div></div>
+    <div class="hinweis" id="schreibHinweis" role="status"></div>
+    <div id="chatListe" style="margin-top:18px"></div>
   </section>
 
   <!-- ===== Mein Name ===== -->
   <section class="seite" id="s-name">
-    <div class="karte"><h2><span id="nameTitel">Fore11e</span> <small>alles, wo dein Name vorkommt</small></h2><div id="nameListe"></div></div>
+    <p class="leer" style="margin:4px 2px 16px">Alles, wo <b id="nameTitel" style="color:var(--text)">Fore11e</b> vorkommt.</p>
+    <div id="nameListe"></div>
   </section>
 
-  <!-- ===== Chat ===== -->
-  <section class="seite" id="s-chat">
-    <div class="karte">
-      <h2>In Minecraft schreiben</h2>
-      <form id="schreibForm" class="schreiben">
-        <input type="text" id="schreibText" maxlength="100" placeholder="Nachricht oder /befehl …" autocomplete="off" enterkeyhint="send">
-        <button type="submit">Senden</button>
-      </form>
-      <div class="filter" id="schnell">
-        <button type="button" data-t="/hub">/hub</button>
-        <button type="button" data-t="/bedwars">/bedwars</button>
-        <button type="button" data-t="Thank you so much!">Thank you so much!</button>
-        <button type="button" data-t="ty!">ty!</button>
-      </div>
-      <div class="hinweis" id="schreibHinweis" style="text-align:left"></div>
-    </div>
-    <div class="karte"><h2>Chat <small>Nachrichten an/von dir</small></h2>
-      <div id="chatListe"></div>
-      <p class="leer" style="margin-top:10px">Hier stehen Nachrichten an dich und Zeilen mit deinem Namen.</p>
-    </div>
-  </section>
-
-  <!-- ===== Bücher ===== -->
+  <!-- ===== Meldungen ===== -->
   <section class="seite" id="s-buch">
-    <div class="karte">
-      <h2>Hinweise <small id="hinweisAnzahl"></small></h2>
-      <div class="filter" id="hinweisFilter"><button data-f="" class="an">Alle</button><button data-f="mute">Mute</button><button data-f="erwaehnt">Erwähnt</button><button data-f="chat">Nicht im Chat</button><button data-f="buch">Bücher</button><button data-f="geschenk">Geschenk</button><button data-f="verbindung">Verbindung</button><button data-f="einladung">Einladung</button><button data-f="afk">AFK</button></div>
-      <div id="hinweisListe" style="margin-top:8px"></div>
-    </div>
-    <div class="karte"><h2>Bücher <small id="buchAnzahl"></small></h2><div id="buchListe"></div></div>
-    <div class="karte diagramm"><h2>Bücher pro Tag</h2><div id="chartBuch"></div></div>
+    <div class="reiter" id="hinweisFilter" style="margin-top:0"><button data-f="" class="an">Alle</button><button data-f="geschenk">Geschenke</button><button data-f="buch">Bücher</button><button data-f="erwaehnt">Erwähnt</button><button data-f="mute">Mute</button><button data-f="verbindung">Verbindung</button><button data-f="einladung">Einladungen</button><button data-f="chat">Nicht angekommen</button><button data-f="afk">AFK</button></div>
+    <p class="hinweis" id="hinweisAnzahl" style="margin:14px 2px 10px"></p>
+    <div id="hinweisListe"></div>
   </section>
 
   <!-- ===== BedWars ===== -->
   <section class="seite" id="s-bw">
-    <div class="karte">
-      <h2>BedWars live <small id="bwStand"></small></h2>
-      <div class="held" id="bwJetzt">–<small>Spieler</small></div>
-      <div class="unter" id="bwUnter">Lädt …</div>
+    <div class="karte" style="margin-top:4px">
+      <h2>Spieler in BedWars <small id="bwStand"></small></h2>
+      <div id="bwJetzt">–</div>
       <div class="warnung" id="bwWarnung" style="display:none"></div>
+      <div class="unter" id="bwUnter">Lädt …</div>
     </div>
     <div class="karte diagramm">
-      <h2>Verlauf <div class="seg" id="bwBereich"><button data-r="r24h" class="an">24h</button><button data-r="r7d">Woche</button><button data-r="r30d">Monat</button><button data-r="rall">Alles</button></div></h2>
-      <div class="werte"><div><b id="bwAvg">–</b><span>Durchschnitt</span></div><div><b id="bwMax">–</b><span id="bwMaxZ">Höchstwert</span></div><div><b id="bwMin">–</b><span id="bwMinZ">Tiefstwert</span></div></div>
+      <h2>Verlauf</h2>
+      <div class="seg" id="bwBereich"><button data-r="r24h" class="an">24 Std.</button><button data-r="r7d">Woche</button><button data-r="r30d">Monat</button><button data-r="rall">Alles</button></div>
+      <div class="werte"><div><b id="bwAvg">–</b><span>Schnitt</span></div><div><b id="bwMax">–</b><span id="bwMaxZ">Höchstwert</span></div><div><b id="bwMin">–</b><span id="bwMinZ">Tiefstwert</span></div></div>
       <div class="chartbox" id="bwChartBox"><div id="bwChart"></div><div class="tip" id="bwTip"></div></div>
     </div>
     <div class="karte diagramm">
-      <h2>Typischer Tag <small>Ø pro Uhrzeit, letzte 30 Tage</small></h2>
+      <h2>Typischer Tag <small>letzte 30 Tage</small></h2>
       <div class="chartbox" id="bwTagBox"><div id="bwTag"></div><div class="tip" id="bwTagTip"></div></div>
       <div class="unter" id="bwTagText"></div>
     </div>
     <div class="karte">
       <h2>Ganz Hypixel <small id="bwGesamt"></small></h2>
       <div id="bwSpiele"></div>
-      <p class="leer" style="margin-top:10px;font-size:12px" id="bwQuelle"></p>
     </div>
+    <p class="hinweis" id="bwQuelle" style="margin:14px 2px"></p>
   </section>
 
-  <!-- ===== Einstellungen ===== -->
+  <!-- ===== Bot-Aktivitaet ===== -->
+  <section class="seite" id="s-akt">
+    <div class="karte diagramm" style="margin-top:4px">
+      <h2>Aktivität</h2>
+      <div class="seg" id="zeitraum" style="margin-bottom:14px"><button data-h="12" class="an">12 Std.</button><button data-h="24">24 Std.</button><button data-h="168">7 Tage</button></div>
+      <div id="chartAktiv"></div>
+      <div class="legende"><span><i style="background:var(--reihe1)"></i>Nachrichten</span><span><i style="background:var(--reihe2)"></i>Lobby-Wechsel</span></div>
+    </div>
+    <div class="karte diagramm"><h2>Lobbys <small>wie oft besucht, 7 Tage</small></h2><div id="chartFelder"></div></div>
+    <div class="karte diagramm"><h2>Bücher <small id="buchAnzahl"></small></h2><div id="chartBuch"></div></div>
+    <p class="hinweis" id="botZustand" style="margin:14px 2px"></p>
+  </section>
+
+  <!-- ===== Log ===== -->
+  <section class="seite" id="s-log">
+    <input type="search" id="logSuche" placeholder="Log durchsuchen" aria-label="Log durchsuchen">
+    <div class="reiter" id="logFilter"><button data-f="" class="an">Alles</button><button data-f="Sende">Nachrichten</button><button data-f="Lobby">Lobbys</button><button data-f="Buch">Buch</button><button data-f="Pause">Pausen</button><button data-f="Befehl">Befehle</button><button data-f="Statistik">Statistik</button></div>
+    <p class="hinweis" id="logAnzahl" style="margin:14px 2px 10px"></p>
+    <div id="logListe"></div>
+  </section>
+
+  <!-- ===== Regler ===== -->
   <section class="seite" id="s-einst">
-    <div class="karte">
-      <h2>Bot-Einstellungen <small id="reglerStatus"></small></h2>
-      <p class="leer" style="font-size:13px;margin:0">Änderungen gelten nach ca. 10 Sekunden. Gelb = vom Standard abweichend.</p>
-      <div id="reglerListe"></div>
-      <button class="knopfklein" id="reglerReset" style="width:100%;color:var(--gelb)">↺ Alles auf Standard zurücksetzen</button>
+    <p class="leer" style="margin:4px 2px 0">Änderungen gelten nach etwa 10 Sekunden. <span id="reglerStatus" role="status" style="color:var(--text)"></span></p>
+    <div id="reglerListe"></div>
+    <button class="knopf" id="reglerReset" style="margin-top:16px;color:var(--gelb)">Alles auf Standard zurücksetzen</button>
+  </section>
+
+  <!-- ===== App ===== -->
+  <section class="seite" id="s-app">
+    <div class="karte" style="margin-top:4px">
+      <h2>Verbindung</h2>
+      <p class="leer" id="einstInfo"></p>
+      <label class="einst" for="eFb">Firebase-Link</label>
+      <input type="url" id="eFb" autocapitalize="off" autocorrect="off" placeholder="https://…firebasedatabase.app">
+      <label class="einst" for="eKey">Firebase-Schlüssel</label>
+      <input type="text" id="eKey" autocapitalize="off" autocorrect="off" placeholder="bot_…">
+      <label class="einst" for="eThema">ntfy-Thema (nur ohne Firebase)</label>
+      <input type="text" id="eThema" autocapitalize="off" autocorrect="off">
+      <label class="einst" for="eName">Dein Minecraft-Name</label>
+      <input type="text" id="eName" autocapitalize="off" autocorrect="off">
+      <button class="knopf haupt" id="eSpeichern" style="margin-top:18px">Speichern</button>
     </div>
     <div class="karte">
-      <h2>Einstellungen</h2>
-      <label class="einst">Firebase-Link (wie $FirebaseURL im Bot)</label>
-      <input type="url" id="eFb" autocapitalize="off" autocorrect="off" placeholder="https://…firebasedatabase.app">
-      <label class="einst">Firebase-Schlüssel (wie $FirebaseSchluessel im Bot)</label>
-      <input type="text" id="eKey" autocapitalize="off" autocorrect="off" placeholder="bot_…">
-      <label class="einst">ntfy-Thema (nur nötig ohne Firebase)</label>
-      <input type="text" id="eThema" autocapitalize="off" autocorrect="off">
-      <label class="einst">Dein Minecraft-Name</label>
-      <input type="text" id="eName" autocapitalize="off" autocorrect="off">
-      <button class="knopfklein" id="eSpeichern">Speichern</button>
-      <button class="knopfklein" id="eTon">Ton für Buch-Alarm testen</button>
-      <button class="knopfklein" id="eLoeschen" style="color:var(--rot)">Gespeicherten Verlauf löschen</button>
-      <p class="leer" style="margin-top:14px" id="einstInfo"></p><p class="leer">Mit Firebase kommt alles live (Status alle 5 Sek., Log alle 10 Sek.). Ohne Firebase: ntfy, Log nur alle 10 Minuten. Der Verlauf wird bis zu 7 Tage auf diesem Handy gespeichert.<br><br>Benachrichtigungen bei geschlossener App kommen weiterhin über <b>Bark</b>.</p>
+      <h2>Alarm und Speicher</h2>
+      <p class="leer">Ist die App geschlossen, kommen Benachrichtigungen über Bark. Der Verlauf bleibt bis zu 7 Tage auf diesem Handy.</p>
+      <button class="knopf" id="eTon">Alarm-Ton testen</button>
+      <button class="knopf" id="eLoeschen" style="color:var(--rot)">Verlauf löschen</button>
     </div>
   </section>
 </main>
 
-<nav id="nav">
-  <button data-s="home" class="aktiv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Übersicht</button>
-  <button data-s="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Log</button>
-  <button data-s="name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Mein Name<span class="badge" id="bName"></span></button>
-  <button data-s="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat<span class="badge" id="bChat"></span></button>
-  <button data-s="buch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Hinweise<span class="badge" id="bBuch"></span></button>
-  <button data-s="bw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>BedWars</button>
-  <button data-s="einst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Optionen</button>
+<nav id="nav" aria-label="Bereiche">
+  <button data-s="home"><svg class="i"><use href="#i-start"/></svg>Start</button>
+  <button data-s="chat"><svg class="i"><use href="#i-chat"/></svg>Chat<i class="zahl" id="bChat"></i></button>
+  <button data-s="buch"><svg class="i"><use href="#i-glocke"/></svg>Meldungen<i class="zahl" id="bBuch"></i></button>
+  <button data-s="bw"><svg class="i"><use href="#i-statistik"/></svg>Statistik</button>
+  <button data-s="einst"><svg class="i"><use href="#i-regler"/></svg>Optionen</button>
 </nav>
 
 <script>
@@ -330,7 +471,7 @@ let zeichnenTimer = 0;
 function baldZeichnen() { clearTimeout(zeichnenTimer); zeichnenTimer = setTimeout(zeichneAlles, 250); }
 const FB_PFADE = { log: 'log', chat: 'chat', meldungen: 'haupt', hinweise: 'hinweise' };
 let letzteNeue = [];
-const ALARME = { mute: '🔇 Chat-Bann (Mute) erkannt!', geschenk: '🎁 Du hast ein Geschenk bekommen!', verbindung: '🔌 Verbindung zu Hypixel getrennt!' };
+const ALARME = { mute: 'Chat-Bann (Mute) erkannt!', geschenk: 'Du hast ein Geschenk bekommen!', verbindung: 'Verbindung zu Hypixel getrennt!' };
 
 function fbEintraegeAufnehmen(pfad, eintraege) {
   const k = FB_PFADE[pfad];
@@ -382,7 +523,7 @@ function fbVerbinden() {
       else if (j.data && /^\/[^/]+$/.test(j.path)) liste.push(Object.assign({ id: j.path.slice(1) }, j.data));
       const neu = fbEintraegeAufnehmen(pfad, liste);
       if (pfad === 'meldungen' && neu && !fbErster[pfad]) buchAlarm();
-      if (pfad === 'hinweise' && !fbErster[pfad]) for (const m of letzteNeue) if (ALARME[m.title]) alarm(ALARME[m.title]);
+      if (pfad === 'hinweise' && !fbErster[pfad]) for (const m of letzteNeue) if (ALARME[m.title]) alarm(ALARME[m.title], m.title);
       fbErster[pfad] = false;
       baldZeichnen();
     };
@@ -411,7 +552,7 @@ async function aktualisieren() {
     if (!fbQuellen.status || tot) fbVerbinden();
     return;
   }
-  if (!einst.thema) { setStatus('Einstellungen fehlen', 'var(--gelb)'); return; }
+  if (!einst.thema) { zeichneAlles(); return; }
   if (Date.now() < pauseBis) return;
   const t = themen();
   const nachThema = { [t.haupt]: 'haupt', [t.log]: 'log', [t.chat]: 'chat' };
@@ -470,23 +611,131 @@ function logZeilen() {
 // ===================== Anzeige =====================
 const $ = id => document.getElementById(id);
 const zeit = (t, mitTag) => new Date(t * 1000).toLocaleString('de-DE', mitTag ? { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const uhr = t => new Date(t * 1000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const bild = name => `<svg class="i"><use href="#i-${name}"/></svg>`;
 function hervorheben(text, wort) {
-  const e = esc(text);
-  if (!wort) return e;
-  return e.replace(new RegExp(wort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), x => `<mark>${x}</mark>`);
+  if (!wort) return esc(text);
+  const re = new RegExp('(' + wort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  return String(text).split(re).map((x, i) => i % 2 ? `<mark>${esc(x)}</mark>` : esc(x)).join('');
 }
+// Liste (neueste zuerst) mit einer Ueberschrift je Tag
+function mitTagen(liste, html) {
+  let tag = '';
+  const heute = new Date().toDateString(), gestern = new Date(Date.now() - 864e5).toDateString();
+  return liste.map(z => {
+    const d = new Date(z.t * 1000), k = d.toDateString();
+    const kopf = k === tag ? '' : `<h3 class="tag">${k === heute ? 'Heute' : k === gestern ? 'Gestern' : d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>`;
+    tag = k;
+    return kopf + html(z);
+  }).join('');
+}
+
+// --- Pixel-Ziffern (5x7) ---
+const ZIFFERN = { 0: '01110100011001110101110011000101110', 1: '00100011000010000100001000010001110', 2: '01110100010000100110010001000011111', 3: '01110100010000100110000011000101110', 4: '00010001100101010010111110001000010', 5: '11111100001111000001000011000101110', 6: '00110010001000011110100011000101110', 7: '11111000010000100010001000010000100', 8: '01110100011000101110100011000101110', 9: '01110100011000101111000010001001100' };
+function pixelPunkte(text) {   // [[x,y], ...] und Breite
+  const p = []; let x0 = 0;
+  for (const c of text) {
+    if (c === '.') { x0 += 2; continue; }
+    [...(ZIFFERN[c] || '')].forEach((b, i) => { if (b === '1') p.push([x0 + i % 5, Math.floor(i / 5)]); });
+    x0 += 6;
+  }
+  return { p, breite: x0 - 1 };
+}
+function pixelZahl(n) {
+  const text = Math.round(n).toLocaleString('de-DE'), { p, breite } = pixelPunkte(text);
+  return `<svg class="pixel" viewBox="0 0 ${breite} 7" shape-rendering="crispEdges" role="img" aria-label="${text}">${p.map(([x, y]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`).join('')}</svg>`;
+}
+
+// --- Die Insel im Startbild (140 x 74 Pixel, dreifach vergroessert) ---
+let szeneStand = '';
+function szene(nr) {
+  if (szeneStand === String(nr)) return;
+  szeneStand = String(nr);
+  const c = $('szene').getContext('2d');
+  const p = (x, y, f, w = 1, h = 1) => { c.fillStyle = f; c.fillRect(x, y, w, h); };
+  const zufall = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
+  c.clearRect(0, 0, 140, 74);
+  for (let i = 0; i < 46; i++) p(Math.floor(zufall(i, 1) * 140), Math.floor(zufall(i, 2) * 34), `rgba(255,255,255,${(0.15 + zufall(i, 3) * 0.5).toFixed(2)})`);
+  const insel = (mx, oben, breite, tiefe, f) => {
+    for (let y = 0; y < tiefe; y++) {
+      const halb = y < 3 ? breite / 2 : breite / 2 * (1 - Math.pow((y - 2) / tiefe, 1.35)) + zufall(y, mx) * 2 - 1;
+      for (let x = Math.round(-halb); x < Math.round(halb); x++) {
+        const z = zufall(x + mx, y), schatten = x > breite * 0.2 ? 1 : 0;
+        const art = y === 0 ? 0 : y === 1 || (y === 2 && z > 0.45) ? 1 : y < tiefe * 0.42 + z * 3 ? 2 : 3;
+        const paar = f[art];
+        p(mx + x, oben + y, paar[Math.min(paar.length - 1, schatten + (z > 0.72 ? 1 : 0))]);
+      }
+    }
+  };
+  // ferne Inseln, blasser
+  const fern = [['#6f9c8f'], ['#5d8a80'], ['#566f78', '#4f6670'], ['#4c5f6d', '#465866']];
+  insel(33, 37, 17, 9, fern);
+  insel(63, 28, 11, 6, fern);
+  // Bruecke aus Wolle in den Teamfarben
+  ['#e05a4f', '#e05a4f', '#f0c04a', '#f0c04a', '#5aa9e6', '#5aa9e6', '#e6e8ea', '#e6e8ea'].forEach((f, i) => { const x = 42 + i * 4; p(x, 47, f, 4, 3); p(x, 49, '#0003', 4, 1); p(x + 3, 47, '#0002', 1, 3); });
+  const nah = [['#7ed067', '#67b854', '#5aa84a'], ['#559c46', '#478a3b', '#3d7a33'], ['#8f6545', '#7a5438', '#66452d'], ['#8a8f98', '#72777f', '#5d6169']];
+  insel(22, 47, 40, 21, nah);
+  insel(105, 46, 62, 30, nah);
+  // Bett: Holz, Decke, Kissen
+  p(96, 44, '#6b4a2c', 2, 2); p(112, 44, '#54381f', 2, 2);
+  p(96, 42, '#a77a4a', 18, 2); p(112, 42, '#8a6239', 2, 2);
+  p(96, 38, '#f4f5f7', 5, 4); p(96, 41, '#cdd2da', 5, 1);
+  p(101, 38, '#d8443a', 13, 4); p(101, 38, '#ee6257', 13, 1); p(101, 41, '#a92e27', 13, 1); p(112, 39, '#a92e27', 2, 3);
+  // Baum rechts
+  p(127, 33, '#6b4a2c', 3, 13); p(129, 33, '#4f3520', 1, 13);
+  p(121, 25, '#3f8a3c', 15, 9); p(123, 22, '#4fa049', 11, 4); p(121, 32, '#2f6e30', 15, 2); p(132, 25, '#2f6e30', 4, 8); p(124, 23, '#6cc05f', 6, 2);
+  for (let i = 0; i < 14; i++) p(121 + Math.floor(zufall(i, 9) * 14), 23 + Math.floor(zufall(i, 8) * 10), '#35793a');
+  // Diamant-Generator
+  p(80, 44, '#3a3f49', 7, 2); p(80, 44, '#596070', 7, 1);
+  p(82, 36, '#9ff0ec', 3, 1); p(81, 37, '#62dcd6', 5, 2); p(82, 39, '#3cb8b4', 3, 1); p(83, 40, '#2c9a98', 1, 1); p(82, 37, '#d8fffb', 1, 1);
+  // Lobby-Nummer schwebt ueber dem Bett
+  if (nr > 0) {
+    const { p: punkte, breite } = pixelPunkte(String(nr)), x0 = 105 - breite;
+    for (const [x, y] of punkte) p(x0 + x * 2 + 1, 15 + y * 2 + 1, '#0008', 2, 2);
+    for (const [x, y] of punkte) p(x0 + x * 2, 15 + y * 2, '#ffffff', 2, 2);
+  }
+}
+
+// --- Zustand ---
+let heldRest = '';
 function setStatus(text, farbe) {
-  $('statusText').textContent = text; $('statusDot').style.background = farbe;
-  $('statusPill').style.borderColor = farbe; $('statusText').style.color = farbe;
+  document.body.dataset.z = { 'var(--gruen)': 'an', 'var(--gelb)': 'pause', 'var(--rot)': 'aus' }[farbe] || 'warte';
+  const [haupt, ...rest] = text.split(' · ');
+  $('statusText').textContent = text; $('heldStatus').textContent = haupt; heldRest = rest.join(' · ');
 }
-function zeileHtml(z, wort, mitTag) {
-  return `<div class="zeile"><time>${zeit(z.t, mitTag)}</time>${hervorheben(z.text, wort)}</div>`;
+const gross = s => String(s || '').toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase());
+
+// --- Zeilen ---
+const FARBE_LOG = [[/^(Sende|Vom Handy in den Chat)/, 'var(--reihe1)'], [/^(Feldwechsel|Lobby)/, 'var(--blau)'], [/Buch|Geschenk/, 'var(--gelb)'], [/^(HINWEIS|Interner|Verbindung)|fehlgeschlagen|!!!!!/, 'var(--rot)']];
+function zeileHtml(z, wort, lang) {
+  const f = FARBE_LOG.find(([re]) => re.test(z.text));
+  return `<div class="zeile"${f ? ` style="--p:${f[1]}"` : ''}><time>${lang ? zeit(z.t) : uhr(z.t)}</time><i></i><span>${hervorheben(z.text.replace(/^!+ | !+$/g, ''), wort)}</span></div>`;
+}
+const CHATZEILE = /^(?:(From|To|Party|Guild|Officer)\s*>?\s+)?((?:\[[^\]]*\]\s*)*)(\w{2,16})(?:\s\[[^\]]*\])?:\s*(.*)$/s;
+const KANAL = { From: 'flüstert', To: 'an', Party: 'Party', Guild: 'Gilde', Officer: 'Gilde' };
+function chatHtml(z) {
+  const m = z.ich ? null : z.text.match(CHATZEILE);
+  const ich = z.ich || (m && (m[1] === 'To' || (m[1] !== 'From' && m[3].toLowerCase() === einst.name.toLowerCase())));
+  const von = m ? `<b>${m[1] === 'To' ? 'an ' : ''}${esc(m[3])}</b>${m[1] && m[1] !== 'To' ? `<span>${KANAL[m[1]]}</span>` : ''}` : z.ich ? '<span>vom Handy</span>' : '';
+  return `<div class="blase${ich ? ' ich' : ''}"><div class="von">${von}<time>${uhr(z.t)}</time></div>${hervorheben(m ? m[4] : z.text, ich ? '' : einst.name)}</div>`;
+}
+const ARTEN = {
+  mute: ['Mute erkannt', 'stumm', 'var(--rot)'], chat: ['Nicht angekommen', 'warnung', 'var(--gelb)'], buch: ['Buch', 'buch', 'var(--gelb)'], erwaehnt: ['Erwähnt', 'person', 'var(--blau)'],
+  geschenk: ['Geschenk', 'geschenk', 'var(--gruen)'], verbindung: ['Verbindung getrennt', 'stecker', 'var(--rot)'], einladung: ['Einladung', 'brief', 'var(--blau)'], afk: ['AFK-Raum', 'mond', 'var(--grau)'],
+};
+function meldungHtml(h) {
+  const [name, symbol, farbe] = ARTEN[h.art] || ['Hinweis', 'glocke', 'var(--text)'];
+  const privat = /^Privatnachricht: /.test(h.text);
+  const text = h.text.replace(/^(Erwaehnt|Privatnachricht|Nachricht nicht im Chat angekommen|Chat-Bann \(Mute\) erkannt|Verbindung zu Hypixel getrennt): |^Geschenk! /, '');
+  return `<div class="meldung" style="--p:${farbe}"><span class="bild">${bild(symbol)}</span><div><div class="kopf"><b>${privat ? 'Privatnachricht' : name}${h.mal > 1 ? ` (${h.mal}×)` : ''}</b><time>${uhr(h.t)}</time></div><p>${esc(text)}</p></div></div>`;
 }
 
 let zeitraumStunden = 12;
 let hinweisFilter = '';
 let logFilter = '';
+const istNachricht = z => /^(Sende|Vom Handy in den Chat: [^/])/.test(z.text);
+const istWechsel = z => z.text.startsWith('Feldwechsel');
 
 function zeichneAlles() {
   const zeilen = logZeilen();
@@ -495,44 +744,53 @@ function zeichneAlles() {
   // --- Status ---
   const letzte = daten.log.length ? daten.log[daten.log.length - 1].time : 0;
   const seit = jetzt - letzte;
-  const letztesWort = zeilen.length ? zeilen[zeilen.length - 1].text : '';
+  let live = false;
   if (fbAn()) {
     const s = fbStatus, alt = s ? jetzt - s.t / 1000 : 1e9;
+    live = !!s && !s.beendet && alt <= 20;
     if (!s) setStatus('Verbinde …', 'var(--grau)');
-    else if (s.beendet) setStatus('Bot beendet', 'var(--rot)');
-    else if (alt > 20) setStatus(alt < 3600 ? `Offline · ${Math.round(alt / 60)} Min` : 'Offline', 'var(--rot)');
-    else if (s.zustand === 'pause' && s.laeuft) setStatus('In Pause bis ' + s.pauseBis, 'var(--gelb)');
+    else if (s.beendet) setStatus('Beendet', 'var(--rot)');
+    else if (alt > 20) setStatus('Offline · zuletzt ' + zeit(s.t / 1000, true), 'var(--rot)');
     else if (s.mod && !s.welt) setStatus('Nicht im Spiel', 'var(--gelb)');
     else if (s.afk) setStatus('Im AFK-Raum', 'var(--gelb)');
+    else if (s.zustand === 'pause' && s.laeuft) setStatus('Macht Pause · bis ' + s.pauseBis, 'var(--gelb)');
     else if (!s.laeuft) setStatus('Pausiert', 'var(--gelb)');
-    else setStatus(s.feld > 0 ? `Online · Feld ${s.feld}` : 'Online', 'var(--gruen)');
+    else setStatus('Läuft', 'var(--gruen)');
   }
-  else if (!letzte) setStatus('Keine Daten', 'var(--grau)');
+  else if (!letzte) setStatus(einst.thema ? 'Keine Daten' : 'Nicht verbunden · Trag in den Optionen deine Verbindung ein', 'var(--grau)');
   else if (seit < 720) {
-    if (/Pause Nr\./.test(zeilen.slice(-5).map(z => z.text).join(' '))) setStatus('In Pause', 'var(--gelb)');
-    else setStatus('Online', 'var(--gruen)');
-  } else if (seit < 3600) setStatus(`Ruhig · ${Math.round(seit / 60)} Min`, 'var(--gelb)');
+    if (/Pause Nr\./.test(zeilen.slice(-5).map(z => z.text).join(' '))) setStatus('Macht Pause', 'var(--gelb)');
+    else setStatus('Läuft', 'var(--gruen)');
+  } else if (seit < 3600) setStatus(`Ruhig · seit ${Math.round(seit / 60)} Min.`, 'var(--gelb)');
   else setStatus('Offline', 'var(--rot)');
 
-  // --- Kacheln (heute) ---
+  // --- Startbild und Hauptknopf ---
+  const nr = live && fbStatus.feld > 0 ? fbStatus.feld : 0;
+  szene(nr);
+  const ort = live ? (fbStatus.mod ? (fbStatus.welt && !fbStatus.hypixel ? 'Nicht auf Hypixel' : gross(fbStatus.ort)) : '') : '';
+  $('heldUnter').textContent = [heldRest, ort, nr ? 'Lobby ' + nr : ''].filter(Boolean).join(' · ');
+  $('btnWeiter').style.display = live && fbStatus.laeuft ? 'none' : '';
+  $('btnPause').style.display = live && !fbStatus.laeuft || (fbStatus && fbStatus.beendet) ? 'none' : '';
+
+  // --- Zahlen von heute ---
   const mitternacht = new Date(); mitternacht.setHours(0, 0, 0, 0);
   const heute = zeilen.filter(z => z.t >= mitternacht.getTime() / 1000);
-  $('kNachr').textContent = heute.filter(z => z.text.startsWith('Sende')).length;
-  $('kLobby').textContent = heute.filter(z => z.text.startsWith('Feldwechsel')).length;
+  $('kNachr').textContent = heute.filter(istNachricht).length;
+  $('kLobby').textContent = heute.filter(istWechsel).length;
   $('kBuch').textContent = daten.haupt.filter(m => /Buch/i.test(m.message) && m.time >= mitternacht.getTime() / 1000).length;
   const stats = daten.log.filter(m => m.title === 'Bot-Statistik');
   const st = stats[stats.length - 1];
   if (st) {
     const lz = st.message.match(/Laufzeit:\s*(\d+)h\s*(\d+)min/);
-    $('kLauf').textContent = lz ? `${lz[1]}h ${lz[2]}m` : '–';
-    $('statZeit').textContent = 'Statistik von ' + zeit(st.time, true);
+    $('kLauf').textContent = lz ? `${lz[1]}:${lz[2].padStart(2, '0')} h` : '–';
+    $('statZeit').textContent = 'Stand ' + zeit(st.time, true);
     $('botZustand').textContent = st.message.split('\n')[0];
   }
   if (fbAn() && fbStatus && fbStatus.t) {
     const m = fbStatus.laufzeitMin || 0;
-    $('kLauf').textContent = `${Math.floor(m / 60)}h ${m % 60}m`;
-    $('statZeit').textContent = 'Live · ' + zeit(fbStatus.t / 1000);
-    $('botZustand').textContent = `Seit ${fbStatus.seit}: ${fbStatus.nachrichten} Nachrichten, ${fbStatus.lobbys} Lobbys, ${fbStatus.pausen} Pausen`;
+    $('kLauf').textContent = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h`;
+    $('statZeit').textContent = live ? 'live, ' + zeit(fbStatus.t / 1000) : '';
+    $('botZustand').textContent = `Seit ${fbStatus.seit}: ${fbStatus.nachrichten} Nachrichten, ${fbStatus.lobbys} Lobby-Wechsel, ${fbStatus.pausen} Pausen.` + (fbStatus.mod ? ` Mod ${fbStatus.mod}.` : '');
   }
 
   // --- Diagramm Aktivität ---
@@ -542,20 +800,19 @@ function zeichneAlles() {
   for (const z of zeilen) {
     const i = Math.floor((z.t - start) / stufe);
     if (i < 0 || i >= n) continue;
-    if (z.text.startsWith('Sende')) nachr[i]++;
-    else if (z.text.startsWith('Feldwechsel')) lob[i]++;
+    if (istNachricht(z)) nachr[i]++;
+    else if (istWechsel(z)) lob[i]++;
   }
-  const labels = [...Array(n)].map((_, i) => {
-    const d = new Date((start + i * stufe) * 1000);
-    return h <= 24 ? String(d.getHours()).padStart(2, '0') : (d.getHours() === 0 ? d.toLocaleDateString('de-DE', { weekday: 'short' }) : '');
-  });
-  $('chartAktiv').innerHTML = balken(labels, [nachr, lob], ['var(--gruen)', 'var(--blau)']);
+  const stunde = i => new Date((start + i * stufe) * 1000);
+  const labels = nachr.map((_, i) => h <= 24 ? String(stunde(i).getHours()).padStart(2, '0') : (stunde(i).getHours() < 6 ? stunde(i).toLocaleDateString('de-DE', { weekday: 'short' }) : ''));
+  $('chartAktiv').innerHTML = balken(labels, [nachr, lob], ['var(--reihe1)', 'var(--reihe2)'], false,
+    nachr.map((v, i) => `${h <= 24 ? stunde(i).getHours() + ' Uhr' : stunde(i).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit' })}: ${v} Nachrichten, ${lob[i]} Lobby-Wechsel`), 'Nachrichten und Lobby-Wechsel im Verlauf');
 
-  // --- Diagramm Felder ---
+  // --- Diagramm Lobbys ---
   const besucht = zeilen.map(z => z.text.match(/^Feldwechsel: (?:Feld|Lobby) (\d+)/)).filter(Boolean).map(m => +m[1]).filter(n => n >= 1 && n <= 40);
   const felder = new Array(Math.max(8, ...besucht)).fill(0);
   for (const n of besucht) felder[n - 1]++;
-  $('chartFelder').innerHTML = felder.some(x => x) ? balken(felder.map((_, i) => String(i + 1)), [felder], ['var(--lila)'], true) : '<p class="leer">Noch keine Lobby-Wechsel.</p>';
+  $('chartFelder').innerHTML = felder.some(x => x) ? balken(felder.map((_, i) => String(i + 1)), [felder], ['var(--reihe2)'], true, felder.map((v, i) => `Lobby ${i + 1}: ${v}-mal`), 'Besuche je Lobby') : '<p class="leer">Noch keine Lobby-Wechsel.</p>';
 
   // --- PC-Status aus dem Log ---
   for (const z of zeilen) {
@@ -569,80 +826,114 @@ function zeichneAlles() {
 
   modAntwort(zeilen);
 
-  // --- Kurz-Log ---
-  $('kurzLog').innerHTML = zeilen.slice(-8).reverse().map(z => zeileHtml(z)).join('') || '<p class="leer">Noch keine Einträge. Läuft der Bot?</p>';
-
-  // --- Log-Seite ---
+  // --- Log ---
+  $('kurzLog').innerHTML = zeilen.slice(-5).reverse().map(z => zeileHtml(z)).join('') || '<p class="leer">Noch keine Einträge. Läuft der Bot?</p>';
   const suche = $('logSuche').value.trim();
   let gefiltert = zeilen;
   if (logFilter === 'Statistik') gefiltert = gefiltert.filter(z => z.stat);
+  else if (logFilter === 'Sende') gefiltert = gefiltert.filter(istNachricht);
+  else if (logFilter === 'Lobby') gefiltert = gefiltert.filter(z => /Feldwechsel|Lobby/.test(z.text));
   else if (logFilter) gefiltert = gefiltert.filter(z => z.text.includes(logFilter));
   if (suche) gefiltert = gefiltert.filter(z => z.text.toLowerCase().includes(suche.toLowerCase()));
-  $('logAnzahl').textContent = gefiltert.length + ' Einträge';
-  $('logListe').innerHTML = gefiltert.slice(-400).reverse().map(z => zeileHtml(z, suche, true)).join('') || '<p class="leer">Nichts gefunden.</p>';
+  $('logAnzahl').textContent = gefiltert.length.toLocaleString('de-DE') + (gefiltert.length === 1 ? ' Eintrag' : ' Einträge') + (gefiltert.length > 400 ? ', die neuesten 400' : '');
+  if (aktuelleSeite === 'log') $('logListe').innerHTML = mitTagen(gefiltert.slice(-400).reverse(), z => zeileHtml(z, suche, true)) || '<p class="leer">Nichts gefunden.</p>';
 
   // --- Mein Name (Log + Chat) ---
   $('nameTitel').textContent = einst.name;
   const nameRe = einst.name.toLowerCase();
-  const nameZeilen = zeilen.filter(z => !z.text.startsWith('Sende') && z.text.toLowerCase().includes(nameRe))
-    .concat(daten.chat.flatMap(m => m.message.split('\n').filter(Boolean).map(text => ({ t: m.time, text }))))
-    .sort((a, b) => a.t - b.t);
-  $('nameListe').innerHTML = nameZeilen.slice(-400).reverse().map(z => zeileHtml(z, einst.name, true)).join('') || '<p class="leer">Noch nichts mit deinem Namen.</p>';
+  const chatDaten = daten.chat.flatMap(m => m.message.split('\n').filter(Boolean).map(text => ({ t: m.time, text })));
+  const nameZeilen = zeilen.filter(z => !istNachricht(z) && !/^Chat \(an Handy\)/.test(z.text) && z.text.toLowerCase().includes(nameRe)).concat(chatDaten).sort((a, b) => a.t - b.t);
+  if (aktuelleSeite === 'name') $('nameListe').innerHTML = mitTagen(nameZeilen.slice(-400).reverse(), chatHtml) || '<p class="leer">Noch nichts mit deinem Namen.</p>';
 
   // --- Chat ---
-  const chatZeilen = daten.chat.flatMap(m => m.message.split('\n').filter(Boolean).map(text => ({ t: m.time, text })))
-    .concat(zeilen.filter(z => z.text.startsWith('Vom Handy in den Chat:')).map(z => ({ t: z.t, text: '➜ ' + z.text.replace('Vom Handy in den Chat: ', ''), ich: true })))
-    .sort((a, b) => a.t - b.t);
-  $('chatListe').innerHTML = chatZeilen.slice(-400).reverse().map(z => z.ich ? zeileHtml(z, '', true).replace('class="zeile"', 'class="zeile ich"') : zeileHtml(z, einst.name, true)).join('') || '<p class="leer">Noch keine Chat-Nachrichten.</p>';
+  const chatZeilen = chatDaten.concat(zeilen.filter(z => z.text.startsWith('Vom Handy in den Chat:')).map(z => ({ t: z.t, text: z.text.replace('Vom Handy in den Chat: ', ''), ich: true }))).sort((a, b) => a.t - b.t);
+  if (aktuelleSeite === 'chat') $('chatListe').innerHTML = mitTagen(chatZeilen.slice(-400).reverse(), chatHtml) || '<p class="leer">Noch keine Nachrichten. Hier siehst du, was an dich geschrieben wird und was du vom Handy schickst.</p>';
 
   // --- Bücher ---
   const buecher = daten.haupt.filter(m => /Buch/i.test(m.message));
   $('buchAnzahl').textContent = buecher.length + ' in 7 Tagen';
-  $('buchListe').innerHTML = buecher.slice().reverse().map(b => `<div class="buch"><span class="ic">📖</span><div><b>${zeit(b.time, true)}</b><br><span class="leer">${esc(b.message)}</span></div></div>`).join('') || '<p class="leer">Noch kein Buch erkannt.</p>';
   const tage = [...Array(7)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 6 + i); return d; });
-  const proTag = tage.map(d => buecher.filter(b => b.time >= d / 1000 && b.time < d / 1000 + 86400).length);
-  $('chartBuch').innerHTML = balken(tage.map(d => d.toLocaleDateString('de-DE', { weekday: 'short' })), [proTag], ['var(--gelb)'], true);
+  const proTag = tage.map(d => buecher.filter(b => new Date(b.time * 1000).toDateString() === d.toDateString()).length);
+  $('chartBuch').innerHTML = buecher.length ? balken(tage.map(d => d.toLocaleDateString('de-DE', { weekday: 'short' })), [proTag], ['var(--reihe1)'], true, tage.map((d, i) => `${d.toLocaleDateString('de-DE', { weekday: 'long' })}: ${proTag[i]}`), 'Bücher pro Tag') : '<p class="leer">In den letzten 7 Tagen kam kein Buch.</p>';
 
-  // --- Hinweise (Mute, Nachricht nicht im Chat, Bücher) ---
-  const SYMBOL = { mute: '🔇', chat: '⚠️', buch: '📖', erwaehnt: '💬', geschenk: '🎁', verbindung: '🔌', einladung: '✉️', afk: '💤' };
-  const alleHinweise = (daten.hinweise || []).map(m => ({ time: m.time, art: m.title || 'chat', text: m.message }))
-    .concat(buecher.map(b => ({ time: b.time, art: 'buch', text: b.message })))
-    .sort((a, b) => b.time - a.time);
-  const gezeigt = hinweisFilter ? alleHinweise.filter(h => h.art === hinweisFilter) : alleHinweise;
-  $('hinweisAnzahl').textContent = alleHinweise.length + ' in 7 Tagen';
-  $('hinweisListe').innerHTML = gezeigt.slice(0, 300).map(h => `<div class="buch"><span class="ic">${SYMBOL[h.art] || '🔔'}</span><div><b${h.art === 'mute' ? ' style="color:var(--rot)"' : ''}>${zeit(h.time, true)}</b><br><span class="leer">${esc(h.text)}</span></div></div>`).join('') || '<p class="leer">Keine Hinweise – alles in Ordnung.</p>';
+  // --- Meldungen ---
+  const alleHinweise = (daten.hinweise || []).map(m => ({ t: m.time, art: m.title || 'chat', text: m.message }))
+    .concat(buecher.map(b => ({ t: b.time, art: 'buch', text: b.message })))
+    .sort((a, b) => b.t - a.t);
+  const gezeigt = [];
+  for (const m of hinweisFilter ? alleHinweise.filter(m => m.art === hinweisFilter) : alleHinweise) {
+    const l = gezeigt[gezeigt.length - 1];
+    if (l && l.art === m.art && l.text === m.text && l.t - m.t < 7200) l.mal++; else gezeigt.push({ ...m, mal: 1 });   // gleiche hintereinander zusammenfassen
+  }
+  $('hinweisAnzahl').textContent = alleHinweise.length + (alleHinweise.length === 1 ? ' Meldung' : ' Meldungen') + ' in 7 Tagen';
+  if (aktuelleSeite === 'buch') $('hinweisListe').innerHTML = mitTagen(gezeigt.slice(0, 300), meldungHtml) || '<p class="leer">Nichts da. Alles in Ordnung.</p>';
 
-  // --- Badges (neu seit letztem Ansehen) ---
-  badge('bName', nameZeilen.filter(z => z.t > gesehen.name).length, 'name');
-  badge('bChat', chatZeilen.filter(z => z.t > gesehen.chat).length, 'chat');
-  badge('bBuch', alleHinweise.filter(b => b.time > gesehen.buch).length, 'buch');
+  // --- Zaehler (neu seit letztem Ansehen) ---
+  zaehler('name', nameZeilen.filter(z => z.t > gesehen.name).length);
+  zaehler('chat', chatZeilen.filter(z => !z.ich && z.t > gesehen.chat).length);
+  zaehler('buch', alleHinweise.filter(b => b.t > gesehen.buch).length);
+  zaehlerZeigen($('bChat'), neu.chat); zaehlerZeigen($('bBuch'), neu.buch);
+  const bn = $('segs').querySelector('[data-s=name] .zahl'); if (bn) zaehlerZeigen(bn, neu.name);
 }
 
-function badge(id, anzahl, seite) {
-  const el = $(id);
+const neu = { name: 0, chat: 0, buch: 0 };
+function zaehler(seite, anzahl) {
   if (aktuelleSeite === seite) { gesehen[seite] = Date.now() / 1000; speichere('mcbot-gesehen', gesehen); anzahl = 0; }
-  el.style.display = anzahl ? 'block' : 'none'; el.textContent = anzahl > 99 ? '99+' : anzahl;
+  neu[seite] = anzahl;
 }
+function zaehlerZeigen(el, n) { el.style.display = n ? 'inline-block' : 'none'; el.textContent = n > 99 ? '99+' : n; }
 
-// Einfaches Balkendiagramm als SVG (eine oder mehrere Reihen nebeneinander)
-function balken(labels, reihen, farben, werteZeigen) {
-  const W = 340, H = 150, unten = 18, oben = 12, n = labels.length;
-  const max = Math.max(1, ...reihen.flat());
-  const breite = W / n, bb = Math.max(2, (breite - 4) / reihen.length);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
-  for (const f of [0.5, 1]) { const y = oben + (H - unten - oben) * (1 - f); svg += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#2d343c" stroke-dasharray="3 3"/><text x="${W}" y="${y - 3}" text-anchor="end">${Math.round(max * f)}</text>`; }
+// Balkendiagramm als SVG (eine oder zwei Reihen nebeneinander), Antippen zeigt den Wert
+function balken(labels, reihen, farben, werteZeigen, tipps, titel) {
+  const W = 340, H = 156, unten = 20, oben = 18, n = labels.length, rand = werteZeigen ? 0 : 26;
+  const max = Math.max(1, ...reihen.flat()), voll = max <= 2 ? max : Math.ceil(max / 2) * 2;
+  const breite = (W - rand) / n, bb = Math.min(20, Math.max(2, (breite - 4) / reihen.length)), gruppe = bb * reihen.length;
+  const Y = v => H - unten - (H - unten - oben) * v / voll;
+  let svg = `<svg class="d" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titel)}">`;
+  if (!werteZeigen) for (const v of voll > 1 ? [voll / 2, voll] : [1]) svg += `<line x1="0" x2="${W - rand}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rand)"/><text x="${W}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  svg += `<line x1="0" x2="${W - rand}" y1="${H - unten}" y2="${H - unten}" stroke="#4a4f5a"/>`;
   reihen.forEach((reihe, r) => reihe.forEach((v, i) => {
-    const h = (H - unten - oben) * v / max, x = i * breite + 2 + r * bb, y = H - unten - h;
-    svg += `<rect x="${x}" y="${y}" width="${bb - 1}" height="${Math.max(h, v ? 1 : 0)}" rx="2" fill="${farben[r]}"/>`;
-    if (werteZeigen && v) svg += `<text x="${x + bb / 2}" y="${y - 3}" text-anchor="middle">${v}</text>`;
+    if (!v) return;
+    const x = i * breite + (breite - gruppe) / 2 + r * bb, b = bb - 2 > 1 ? bb - 2 : bb, h = H - unten - Y(v), e = Math.min(4, b / 2, h);
+    svg += `<path d="M${x},${H - unten} v${-(h - e)} q0,${-e} ${e},${-e} h${b - 2 * e} q${e},0 ${e},${e} v${h - e} z" fill="${farben[r]}"/>`;
+    if (werteZeigen) svg += `<text x="${x + b / 2}" y="${Y(v) - 5}" text-anchor="middle" style="fill:var(--text)">${v}</text>`;
   }));
   const jede = Math.ceil(n / 12);
-  labels.forEach((l, i) => { if (l && i % jede === 0) svg += `<text x="${i * breite + breite / 2}" y="${H - 4}" text-anchor="middle">${esc(l)}</text>`; });
+  labels.forEach((l, i) => {
+    if (l && (n > 24 || i % jede === 0)) svg += `<text x="${i * breite + breite / 2}" y="${H - 4}" text-anchor="middle">${esc(l)}</text>`;
+    svg += `<rect x="${i * breite}" y="0" width="${breite}" height="${H}" fill="transparent" data-tipp="${esc(tipps[i])}"/>`;
+  });
   return svg + '</svg>';
 }
+let tippTimer = 0;
+function tippZeigen(e) {
+  const t = e.target.dataset && e.target.dataset.tipp, el = $('tipp');
+  if (!t) { el.style.display = 'none'; return; }
+  const r = e.target.getBoundingClientRect();
+  el.textContent = t; el.style.display = 'block';
+  const halb = el.offsetWidth / 2;
+  el.style.left = Math.min(Math.max(r.left + r.width / 2, halb + 8), innerWidth - halb - 8) + 'px'; el.style.top = Math.max(8, r.top - 14) + 'px';
+  clearTimeout(tippTimer); tippTimer = setTimeout(() => el.style.display = 'none', 3000);
+}
+document.addEventListener('pointerover', tippZeigen);
+document.addEventListener('pointerdown', tippZeigen);
 
-// ===================== Buch-Alarm =====================
-let audio;
+// ===================== Rueckfrage und kurze Rueckmeldung =====================
+function frage(titel, text, ja, gefahr) {
+  const d = $('dlg');
+  if (d.open) return Promise.resolve(false);
+  $('dlgTitel').textContent = titel; $('dlgText').textContent = text; $('dlgJa').textContent = ja;
+  $('dlgJa').className = 'knopf ' + (gefahr ? 'weg' : 'gut');
+  return new Promise(fertig => { d.returnValue = ''; d.onclose = () => fertig(d.returnValue === 'ja'); d.showModal(); });
+}
+$('dlgJa').onclick = () => $('dlg').close('ja');
+$('dlgNein').onclick = () => $('dlg').close('nein');
+$('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close('nein'); };
+let sagTimer = 0;
+function sag(text, ms) { $('cmdHinweis').textContent = text; clearTimeout(sagTimer); sagTimer = setTimeout(() => $('cmdHinweis').textContent = '', ms || 4000); }
+
+// ===================== Alarm =====================
+let audio, bannerTimer = 0;
 function ton() {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -654,25 +945,25 @@ function ton() {
     });
   } catch {}
 }
-function buchAlarm() { alarm('📖 Buch erkannt!'); }
-function alarm(text) {
-  const b = $('banner'); b.textContent = text; b.style.display = 'block'; ton();
+function buchAlarm() { alarm('Ein Buch ist aufgegangen!', 'buch'); }
+function alarm(text, art) {
+  const b = $('banner'); $('bannerText').textContent = text; $('bannerBild').setAttribute('href', '#i-' + (ARTEN[art] || ARTEN.buch)[1]); b.style.display = 'flex'; ton();
+  b.onclick = () => { b.style.display = 'none'; zeigeSeite(art === 'buch' && modLive() ? 'home' : 'buch'); };
   if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
-  setTimeout(() => b.style.display = 'none', 8000);
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.style.display = 'none', 8000);
 }
-$('banner').onclick = () => { $('banner').style.display = 'none'; zeigeSeite('buch'); };
 
 // ===================== Befehle =====================
+const GESAGT = { pause: 'Bot wird pausiert.', weiter: 'Bot wird gestartet.', status: 'Status angefordert.', stop: 'Bot wird beendet.', esc: 'ESC wird gedrückt.', neustart: 'Bot startet neu.', screenshot: 'Screenshot kommt gleich.' };
 document.querySelectorAll('[data-cmd]').forEach(btn => btn.onclick = async () => {
   const cmd = btn.dataset.cmd;
-  if (cmd === 'stop' && !confirm('Bot wirklich komplett beenden?')) return;
+  if (cmd === 'stop' && !await frage('Bot beenden?', 'Der Bot macht dann nichts mehr, bis du ihn wieder startest.', 'Beenden', true)) return;
   try {
     await befehl(cmd);
     if (cmd === 'screenshot') { setTimeout(() => shotsLaden(true), 4000); setTimeout(() => shotsLaden(true), 10000); }
-    $('cmdHinweis').textContent = fbAn() ? `„${cmd}“ gesendet.` : `„${cmd}“ gesendet – der Bot reagiert in ca. 5 Sekunden.`;
-    setTimeout(() => $('cmdHinweis').textContent = '', 6000);
+    sag(GESAGT[cmd]);
     setTimeout(aktualisieren, cmd === 'status' ? 8000 : 30000);
-  } catch { $('cmdHinweis').textContent = 'Senden fehlgeschlagen – Internet?'; }
+  } catch { sag('Nicht gesendet. Prüf dein Internet.'); }
 });
 
 // ===================== Lobby & Buch (Mod) =====================
@@ -696,62 +987,59 @@ function modZeichnen() {
     $('buchNein').style.display = b.nein ? '' : 'none';
     $('buchKnoepfe').style.display = b.ja || b.nein ? '' : 'none';
   }
-  $('btnVerbinden').style.display = s && !s.welt ? 'block' : 'none';
-  $('modOrt').textContent = !s ? 'nur mit der Mod' : !s.welt ? 'nicht verbunden' : !s.hypixel ? 'nicht auf Hypixel' : [s.afk ? 'AFK-Raum' : s.ort, s.feld > 0 ? 'Lobby ' + s.feld : ''].filter(Boolean).join(' · ') || 'Hypixel';
+  $('btnYesText').textContent = s && !b ? 'Kein Buch' : 'YES klicken';
+  $('btnYes').disabled = !!s && !b;
+  $('btnVerbinden').style.display = s && !s.welt ? '' : 'none';
+  $('modOrt').textContent = !s ? 'nur mit der Mod' : !s.welt ? 'nicht verbunden' : !s.hypixel ? 'nicht auf Hypixel' : s.feld > 0 ? 'du bist in ' + s.feld : '';
   if (s && s.lobbyMax > 0) { lobbysZeichnen(s.lobbyMax); speichere('mcbot-lobbymax', s.lobbyMax); }
 }
 async function modBefehl(cmd, text) {
-  if (!fbAn()) { $('modHinweis').textContent = 'Erst in den Optionen Firebase eintragen.'; return; }
+  if (!fbAn()) { $('modHinweis').textContent = 'Trag erst in den Optionen Firebase ein.'; return; }
   modWartet = { ab: logZeilen().length, bis: Date.now() + 25000 };
   $('modHinweis').textContent = text;
-  try { await befehl(cmd); } catch { modWartet = null; $('modHinweis').textContent = 'Senden fehlgeschlagen – Internet?'; }
+  try { await befehl(cmd); } catch { modWartet = null; $('modHinweis').textContent = 'Nicht gesendet. Prüf dein Internet.'; }
 }
 function modAntwort(zeilen) {
   modZeichnen();
-  const hier = fbStatus && !fbStatus.beendet ? fbStatus.feld : 0;
+  const hier = fbStatus && !fbStatus.beendet && Date.now() - fbStatus.t < 20000 ? fbStatus.feld : 0;
   $('lobbyWahl').querySelectorAll('button').forEach(b => b.classList.toggle('an', +b.dataset.n === hier));
   if (!modWartet) return;
   const antwort = zeilen.slice(modWartet.ab).filter(z => /^(Feldwechsel|Lobby|Buch|Verbind|!!!!! Buch)/.test(z.text)).pop();
-  if (antwort) { $('modHinweis').textContent = antwort.text.replace(/^!+ | !+$/g, ''); if (!/^Buch: klicke/.test(antwort.text)) modWartet = null; }
-  else if (Date.now() > modWartet.bis) { modWartet = null; $('modHinweis').textContent = 'Keine Antwort – läuft Minecraft mit der Mod?'; }
+  if (antwort) { $('modHinweis').textContent = antwort.text.replace(/^!+ | !+$/g, '').replace(/^Feldwechsel: (?:Feld|Lobby) (\d+).*/, 'Du bist jetzt in Lobby $1.'); if (!/^Buch: klicke/.test(antwort.text)) modWartet = null; }
+  else if (Date.now() > modWartet.bis) { modWartet = null; $('modHinweis').textContent = 'Keine Antwort. Läuft Minecraft mit der Mod?'; }
 }
 $('btnLobby').onclick = () => modBefehl('lobby', 'Wechsle in die nächste Lobby …');
 $('lobbyWahl').onclick = e => { const n = e.target.dataset.n; if (n) modBefehl('lobby ' + n, `Wechsle in Lobby ${n} …`); };
 const kurz = t => t.length > 300 ? t.slice(0, 300) + ' …' : t;
-function ja() {
+async function ja() {
   const s = modLive(), text = s && s.buch ? String(s.buch.text || '') : '';
   // Ein Geschenk geht ohne Rueckfrage, alles andere (z.B. ein Kauf) erst nach einem Blick auf den Text
-  if ((/gift|geschenk/i.test(text) && !/buy|purchase|cost|gold|gems|kauf/i.test(text)) || confirm(text ? 'Wirklich YES?\n\n' + kurz(text) : 'YES im offenen Buch anklicken?')) modBefehl('yes', 'Klicke YES …');
+  const geschenk = /gift|geschenk/i.test(text) && !/buy|purchase|cost|price|pay|gold|gems|coins|kauf|preis|[$€]/i.test(text);
+  if (geschenk || await frage('Wirklich YES?', text ? kurz(text) : 'Klickt YES im Buch, das gerade offen ist.', 'YES klicken')) modBefehl('yes', 'Klicke YES …');
 }
-$('btnYes').onclick = () => { const s = modLive(); if (s && !s.buch) $('modHinweis').textContent = 'Gerade ist kein Buch offen.'; else ja(); };
+$('btnYes').onclick = ja;
 $('buchJa').onclick = ja;
 $('buchNein').onclick = () => modBefehl('no', 'Klicke NO …');
-$('btnVerbinden').onclick = () => modBefehl('verbinden', 'Verbinde mit Hypixel …');
+$('btnVerbinden').onclick = () => { sag('Verbinde mit Hypixel …'); modBefehl('verbinden', 'Verbinde mit Hypixel …'); };
 
 // ===================== PC: Energie sparen / ausschalten =====================
 let sparAn = false, ausBis = 0, sparGesetzt = 0;
 async function sendeCmd(cmd, text) {
-  try {
-    await befehl(cmd);
-    $('cmdHinweis').textContent = text;
-    setTimeout(() => $('cmdHinweis').textContent = '', 7000);
-    setTimeout(aktualisieren, 35000);
-    return true;
-  } catch { $('cmdHinweis').textContent = 'Senden fehlgeschlagen – Internet?'; return false; }
+  try { await befehl(cmd); sag(text, 6000); setTimeout(aktualisieren, 35000); return true; }
+  catch { sag('Nicht gesendet. Prüf dein Internet.'); return false; }
 }
 function pcKnoepfe() {
-  $('btnSparen').textContent = sparAn ? '☀️ Aufwecken' : '🌙 Energie sparen';
-  $('btnSparen').style.background = sparAn ? '#8a6d1f' : '#2f6f4f';
+  $('btnSparen').setAttribute('aria-checked', sparAn);
   const rest = Math.round(ausBis - Date.now() / 1000);
-  $('btnAbbrechen').style.display = rest > 0 ? 'block' : 'none';
-  $('pcStatus').textContent = rest > 0 ? `fährt in ${rest} s herunter` : (sparAn ? 'Energiesparen an' : '');
+  $('btnAbbrechen').style.display = rest > 0 ? '' : 'none';
+  $('pcStatus').textContent = rest > 0 ? `fährt in ${rest} s herunter` : '';
 }
 $('btnSparen').onclick = async () => {
   const cmd = sparAn ? 'aufwachen' : 'sparen';
-  if (await sendeCmd(cmd, sparAn ? 'PC wird aufgeweckt …' : 'Energiesparen wird eingeschaltet – Bildschirme bleiben aus, bis du „Aufwecken“ drückst.')) { sparAn = !sparAn; sparGesetzt = Date.now(); pcKnoepfe(); }
+  if (await sendeCmd(cmd, sparAn ? 'PC wird aufgeweckt.' : 'Energiesparen geht an.')) { sparAn = !sparAn; sparGesetzt = Date.now(); pcKnoepfe(); }
 };
 $('btnAus').onclick = async () => {
-  if (!confirm('PC wirklich herunterfahren? (Startet in 60 Sekunden, kann abgebrochen werden)')) return;
+  if (!await frage('PC ausschalten?', 'Er fährt in 60 Sekunden herunter. Bis dahin kannst du abbrechen.', 'Ausschalten', true)) return;
   if (await sendeCmd('ausschalten', 'PC fährt in 60 Sekunden herunter.')) { ausBis = Date.now() / 1000 + 65; pcKnoepfe(); }
 };
 $('btnAbbrechen').onclick = async () => { if (await sendeCmd('abbrechen', 'Herunterfahren abgebrochen.')) { ausBis = 0; pcKnoepfe(); } };
@@ -761,51 +1049,57 @@ setInterval(pcKnoepfe, 1000);
 async function schreiben(text) {
   text = text.trim().slice(0, 100);
   if (!text) return;
-  if (!einst.thema && !fbAn()) { $('schreibHinweis').textContent = 'Erst in den Optionen Firebase eintragen.'; return; }
+  if (!einst.thema && !fbAn()) { $('schreibHinweis').textContent = 'Trag erst in den Optionen Firebase ein.'; return; }
   try {
     await befehl('chat ' + text);
-    $('schreibHinweis').textContent = `Gesendet: „${text}“ – erscheint gleich in Minecraft.`;
+    $('schreibHinweis').textContent = `Gesendet: „${text}“`;
     setTimeout(() => $('schreibHinweis').textContent = '', 7000);
     setTimeout(aktualisieren, 35000);
-  } catch { $('schreibHinweis').textContent = 'Senden fehlgeschlagen – Internet?'; }
+  } catch { $('schreibText').value = text; $('schreibHinweis').textContent = 'Nicht gesendet. Prüf dein Internet.'; }
 }
 $('schreibForm').onsubmit = e => { e.preventDefault(); const t = $('schreibText').value; $('schreibText').value = ''; schreiben(t); };
 document.querySelectorAll('#schnell button').forEach(b => b.onclick = () => schreiben(b.dataset.t));
 
 // ===================== Navigation =====================
+const BEREICHE = {
+  home: { titel: 'MC Bot', seiten: { home: 'Start' } },
+  chat: { titel: 'Chat', seiten: { chat: 'Nachrichten', name: 'Mein Name' } },
+  buch: { titel: 'Meldungen', seiten: { buch: 'Meldungen' } },
+  bw: { titel: 'Statistik', seiten: { bw: 'BedWars', akt: 'Bot', log: 'Log' } },
+  einst: { titel: 'Optionen', seiten: { einst: 'Regler', app: 'App' } },
+};
+const bereichVon = s => Object.keys(BEREICHE).find(b => s in BEREICHE[b].seiten) || 'home';
 let aktuelleSeite = 'home';
 function zeigeSeite(s) {
-  aktuelleSeite = s;
-  document.querySelectorAll('.seite').forEach(x => x.classList.toggle('aktiv', x.id === 's-' + s));
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('aktiv', x.dataset.s === s));
-  speichere('mcbot-seite', s);
+  const b = bereichVon(s);
+  aktuelleSeite = s in BEREICHE[b].seiten ? s : 'home';
+  document.body.dataset.s = b;
+  $('seitenTitel').textContent = BEREICHE[b].titel;
+  const teile = Object.entries(BEREICHE[b].seiten);
+  $('segs').innerHTML = teile.length < 2 ? '' : teile.map(([k, name]) => `<button data-s="${k}" class="${k === aktuelleSeite ? 'an' : ''}">${name}${k === 'name' ? ' <i class="zahl" style="display:none"></i>' : ''}</button>`).join('');
+  document.querySelectorAll('.seite').forEach(x => x.classList.toggle('aktiv', x.id === 's-' + aktuelleSeite));
+  document.querySelectorAll('nav button').forEach(x => { x.classList.toggle('aktiv', x.dataset.s === b); if (x.dataset.s === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+  speichere('mcbot-seite', aktuelleSeite);
   window.scrollTo(0, 0);
   zeichneAlles();
-  if (s === 'bw') { bwZeichnen(); bwAktualisieren(); }
-  if (s === 'home') shotsLaden();
-  if (s === 'einst') reglerLaden();
+  if (aktuelleSeite === 'bw') { bwZeichnen(); bwAktualisieren(); }
+  if (aktuelleSeite === 'home') shotsLaden();
+  if (aktuelleSeite === 'einst') reglerLaden();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => zeigeSeite(b.dataset.s));
-document.querySelectorAll('#zeitraum button').forEach(b => b.onclick = () => {
-  zeitraumStunden = +b.dataset.h;
-  document.querySelectorAll('#zeitraum button').forEach(x => x.classList.toggle('an', x === b));
-  zeichneAlles();
-});
-document.querySelectorAll('#logFilter button').forEach(b => b.onclick = () => {
-  logFilter = b.dataset.f;
-  document.querySelectorAll('#logFilter button').forEach(x => x.classList.toggle('an', x === b));
-  zeichneAlles();
-});
+$('segs').onclick = e => { const b = e.target.closest('button'); if (b) zeigeSeite(b.dataset.s); };
+$('ganzesLog').onclick = () => zeigeSeite('log');
+function wahl(id, tun) {
+  $(id).querySelectorAll('button').forEach(b => b.onclick = () => { $(id).querySelectorAll('button').forEach(x => x.classList.toggle('an', x === b)); tun(b); zeichneAlles(); });
+}
+wahl('zeitraum', b => zeitraumStunden = +b.dataset.h);
+wahl('logFilter', b => logFilter = b.dataset.f);
+wahl('hinweisFilter', b => hinweisFilter = b.dataset.f);
 $('logSuche').oninput = () => zeichneAlles();
-document.querySelectorAll('#hinweisFilter button').forEach(b => b.onclick = () => {
-  hinweisFilter = b.dataset.f;
-  document.querySelectorAll('#hinweisFilter button').forEach(x => x.classList.toggle('an', x === b));
-  zeichneAlles();
-});
 
 // ===================== Einstellungen-Seite =====================
 $('eThema').value = einst.thema; $('eName').value = einst.name; $('eFb').value = einst.fb; $('eKey').value = einst.key;
-function einstInfo() { $('einstInfo').textContent = fbAn() ? '✅ Verbunden über Firebase (live).' : (einst.thema ? 'Verbunden über ntfy.' : 'Bitte Firebase-Link und Schlüssel eintragen.'); }
+function einstInfo() { $('einstInfo').textContent = fbAn() ? 'Verbunden über Firebase. Alles kommt live.' : (einst.thema ? 'Verbunden über ntfy. Das Log kommt nur alle 10 Minuten.' : 'Trag deinen Firebase-Link und den Schlüssel ein. Beides steht oben in der Bot-Datei.'); }
 einstInfo();
 $('eSpeichern').onclick = () => {
   const neuesThema = $('eThema').value.trim() || STANDARD.thema;
@@ -814,10 +1108,10 @@ $('eSpeichern').onclick = () => {
   const key = $('eKey').value.trim();
   if (neuesThema !== einst.thema || fb !== einst.fb || key !== einst.key) { daten = { haupt: [], log: [], chat: [] }; speichere('mcbot-daten', daten); ersterAbruf = true; fbStatus = null; }
   einst = { thema: neuesThema, name: $('eName').value.trim() || STANDARD.name, fb, key };
-  speichere('mcbot-einst', einst); fbTrennen(); aktualisieren(); einstInfo(); alert('Gespeichert.');
+  speichere('mcbot-einst', einst); fbTrennen(); aktualisieren(); einstInfo(); sag('Gespeichert.');
 };
-$('eTon').onclick = () => buchAlarm();
-$('eLoeschen').onclick = () => { if (confirm('Gespeicherten Verlauf auf diesem Handy löschen?')) { daten = { haupt: [], log: [], chat: [] }; speichere('mcbot-daten', daten); ersterAbruf = true; fbTrennen(); aktualisieren(); } };
+$('eTon').onclick = () => alarm('So klingt der Alarm.', 'buch');
+$('eLoeschen').onclick = async () => { if (await frage('Verlauf löschen?', 'Löscht Log, Chat und Meldungen auf diesem Handy. Der Bot selbst behält alles, was noch in der Datenbank steht.', 'Löschen', true)) { daten = { haupt: [], log: [], chat: [] }; speichere('mcbot-daten', daten); ersterAbruf = true; fbTrennen(); aktualisieren(); sag('Verlauf gelöscht.'); } };
 
 // ===================== Bot-Einstellungen (Regler) =====================
 const REGLER = [
@@ -856,58 +1150,74 @@ const REGLER = [
   { k: 'MenueMinGleich', l: 'Menü-Erkennung: Mindest-Übereinstimmung', min: 0.5, max: 1, step: 0.01, fakt: 0.01, e: '%' },
   { k: 'MenueMaxOffenSek', l: 'Menü automatisch schließen nach', min: 5, max: 120, step: 1, e: 's' },
 ];
-// Diese Regler benutzt die Mod. Die uebrigen gehoeren zum alten Bot.
-const MOD_REGLER = ['JoinErkennung', 'JoinPauseMinMs', 'BuchJaKlicken', 'BuchPausiertBot', 'BuchKlickWarteMinMs', 'ScreenshotAlleMinuten'];
-function reglerSichtbar() {
-  if (!fbStatus || !fbStatus.mod) return REGLER;
-  const teil = mod => REGLER.filter(r => r.g || MOD_REGLER.includes(r.k) === mod).filter((r, i, l) => !r.g || (l[i + 1] && !l[i + 1].g));
-  return [...teil(true), { h: 'Abstände, Pausen und W/S: nur für den alten Bot (.bat). Du kannst sie hier umstellen und sie werden gespeichert, die Mod schickt aber keine automatischen Nachrichten.' }, ...teil(false)];
-}
 let reglerStd = null, reglerWerte = {}, reglerOffen = {}, reglerTimer = 0;
 const reglerText = (r, v) => r.e === '%' ? Math.round(v * 100) + ' %' : (r.fakt ? (v / r.fakt).toLocaleString('de-DE', { maximumFractionDigits: 2 }) : v) + (r.e ? ' ' + r.e : '');
+// Diese Regler benutzt die Mod. Die uebrigen gehoeren zum alten Bot.
+const MOD_REGLER = ['JoinErkennung', 'JoinPauseMinMs', 'BuchJaKlicken', 'BuchPausiertBot', 'BuchKlickWarteMinMs', 'ScreenshotAlleMinuten'];
+const aufgeklappt = new Set(['mod', 'Nachrichten']);
 async function reglerLaden() {
-  if (!fbAn()) { $('reglerListe').innerHTML = '<p class="leer">Erst Firebase eintragen.</p>'; return; }
+  if (!fbAn()) { $('reglerListe').innerHTML = '<p class="leer" style="margin-top:16px">Trag erst unter „App“ deine Verbindung ein.</p>'; return; }
   try {
     const [std, w] = await Promise.all(['einstellungen_standard', 'einstellungen'].map(p => fetch(fbBasis() + p + '.json').then(r => r.json())));
     reglerStd = std; reglerWerte = w || {};
-  } catch { $('reglerStatus').textContent = 'keine Verbindung'; return; }
-  if (!reglerStd) { $('reglerListe').innerHTML = '<p class="leer">Der Bot muss einmal mit der neuen Version gestartet sein.</p>'; return; }
+  } catch { $('reglerStatus').textContent = 'Keine Verbindung.'; return; }
+  if (!reglerStd) { $('reglerListe').innerHTML = '<p class="leer" style="margin-top:16px">Starte den Bot einmal, dann erscheinen hier die Regler.</p>'; return; }
   reglerZeichnen();
 }
-function reglerZeichnen() {
-  $('reglerListe').innerHTML = reglerSichtbar().map(r => {
-    if (r.h) return `<div class="warnung" style="margin-top:18px">${r.h}</div>`;
-    if (r.g) return `<div class="gruppe">${r.g}</div>`;
-    if (!(r.k in reglerStd)) return '';
-    const std = reglerStd[r.k], v = r.k in reglerWerte ? reglerWerte[r.k] : std, anders = String(v) !== String(std);
-    if (r.b) return `<label class="regler schalter"><span>${r.l}${anders ? ' <b style="color:var(--gelb)">•</b>' : ''}</span><input type="checkbox" data-k="${r.k}" ${v ? 'checked' : ''}></label>`;
-    return `<div class="regler"><div class="kopf"><span>${r.l}</span><b class="${anders ? 'anders' : ''}" id="rv-${r.k}">${reglerText(r, v)}</b></div>
-      <input type="range" data-k="${r.k}" min="${r.min}" max="${r.max}" step="${r.step}" value="${v}"><small>Standard: ${reglerText(r, std)}</small></div>`;
-  }).join('');
-  $('reglerListe').querySelectorAll('input').forEach(inp => {
-    const r = REGLER.find(x => x.k === inp.dataset.k);
-    inp.oninput = () => {
-      const v = r.b ? inp.checked : +inp.value;
-      reglerWerte[r.k] = v; reglerOffen[r.k] = v;
-      if (!r.b) { const el = $('rv-' + r.k); el.textContent = reglerText(r, v); el.classList.toggle('anders', String(v) !== String(reglerStd[r.k])); }
-      clearTimeout(reglerTimer); reglerTimer = setTimeout(reglerSenden, 600);
-      $('reglerStatus').textContent = 'wird gespeichert …';
-    };
-    if (r.b) inp.onchange = () => { inp.oninput(); reglerZeichnen(); };
-  });
+const reglerWert = r => r.k in reglerWerte ? reglerWerte[r.k] : reglerStd[r.k];
+const reglerAnders = r => String(reglerWert(r)) !== String(reglerStd[r.k]);
+function reglerHtml(r) {
+  const v = reglerWert(r), anders = reglerAnders(r);
+  if (r.b) return `<label class="regler"><span>${r.l}${anders ? ' <small style="color:var(--gelb)">geändert</small>' : ''}</span><input type="checkbox" role="switch" data-k="${r.k}" ${v ? 'checked' : ''}><span class="schalter"></span></label>`;
+  return `<div class="regler" id="rz-${r.k}"><div class="kopf"><span>${r.l}</span><b id="rv-${r.k}" class="${anders ? 'anders' : ''}">${reglerText(r, v)}</b></div>
+    <div class="wert"><button data-um="-1" data-k="${r.k}" aria-label="${esc(r.l)}: weniger">−</button><input type="range" data-k="${r.k}" aria-label="${esc(r.l)}" min="${r.min}" max="${r.max}" step="${r.step}" value="${v}" style="--p:${100 * (v - r.min) / (r.max - r.min)}%"><button data-um="1" data-k="${r.k}" aria-label="${esc(r.l)}: mehr">+</button></div>
+    <button class="std" data-std="${r.k}" ${anders ? '' : 'hidden'}>Zurück auf ${reglerText(r, reglerStd[r.k])}</button></div>`;
 }
+function reglerZeichnen() {
+  const mod = !!(fbStatus && fbStatus.mod), da = REGLER.filter(r => r.g || r.k in reglerStd);
+  const klapp = (id, titel, regler) => {
+    if (!regler.length) return '';
+    const n = regler.filter(reglerAnders).length;
+    return `<details class="gruppe" data-id="${esc(id)}" ${aufgeklappt.has(id) ? 'open' : ''}><summary>${esc(titel)}<em>${n ? n + ' geändert' : ''}</em>${bild('pfeil')}</summary>${regler.map(reglerHtml).join('')}</details>`;
+  };
+  const gruppen = []; for (const r of da) if (r.g) gruppen.push({ g: r.g, r: [] }); else gruppen[gruppen.length - 1].r.push(r);
+  const alt = gruppen.map(x => klapp(x.g, x.g === 'Nachrichten' ? 'Nachrichten und Abstände' : x.g, x.r.filter(r => !mod || !MOD_REGLER.includes(r.k)))).join('');
+  $('reglerListe').innerHTML = mod
+    ? '<h2 class="titel" style="margin-top:20px">Mod</h2>' + klapp('mod', 'Buch, Runden und Screenshot', da.filter(r => MOD_REGLER.includes(r.k))) + '<h2 class="titel">Alter Bot</h2><p class="leer" style="margin:0 2px 12px">Diese Werte gelten nur für die .bat. Die Mod schickt keine automatischen Nachrichten.</p>' + alt
+    : '<div style="height:8px"></div>' + alt;
+  $('reglerListe').querySelectorAll('details').forEach(d => d.ontoggle = () => d.open ? aufgeklappt.add(d.dataset.id) : aufgeklappt.delete(d.dataset.id));
+}
+function reglerSetzen(k, v) {
+  const r = REGLER.find(x => x.k === k);
+  if (!r.b) v = +Math.min(r.max, Math.max(r.min, v)).toFixed(4);
+  reglerWerte[k] = v; reglerOffen[k] = v;
+  if (!r.b) {
+    const anders = reglerAnders(r), zeile = $('rz-' + k), inp = zeile.querySelector('input'), el = $('rv-' + k);
+    inp.value = v; inp.style.setProperty('--p', 100 * (v - r.min) / (r.max - r.min) + '%');
+    el.textContent = reglerText(r, v); el.classList.toggle('anders', anders); zeile.querySelector('.std').hidden = !anders;
+  }
+  clearTimeout(reglerTimer); reglerTimer = setTimeout(reglerSenden, 600);
+  $('reglerStatus').textContent = 'Speichert …';
+}
+$('reglerListe').addEventListener('input', e => { if (e.target.type === 'range') reglerSetzen(e.target.dataset.k, +e.target.value); });
+$('reglerListe').addEventListener('change', e => { if (e.target.type === 'checkbox') { reglerSetzen(e.target.dataset.k, e.target.checked); reglerZeichnen(); } });
+$('reglerListe').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.um) { const r = REGLER.find(x => x.k === b.dataset.k); reglerSetzen(r.k, reglerWert(r) + r.step * b.dataset.um); }
+  else if (b.dataset.std) reglerSetzen(b.dataset.std, reglerStd[b.dataset.std]);
+});
 async function reglerSenden() {
-  const daten = reglerOffen; reglerOffen = {};
+  const paket = reglerOffen; reglerOffen = {};
   try {
-    const r = await fetch(fbBasis() + 'einstellungen.json', { method: 'PATCH', body: JSON.stringify(daten) });
+    const r = await fetch(fbBasis() + 'einstellungen.json', { method: 'PATCH', body: JSON.stringify(paket) });
     if (!r.ok) throw 0;
-    $('reglerStatus').textContent = 'gespeichert ✓';
-  } catch { $('reglerStatus').textContent = 'Speichern fehlgeschlagen'; Object.assign(reglerOffen, daten); }
+    $('reglerStatus').textContent = 'Gespeichert.';
+  } catch { $('reglerStatus').textContent = 'Nicht gespeichert. Prüf dein Internet.'; reglerOffen = Object.assign(paket, reglerOffen); }
 }
 $('reglerReset').onclick = async () => {
-  if (!confirm('Alle Regler auf Standard zurücksetzen?')) return;
-  try { await fetch(fbBasis() + 'einstellungen.json', { method: 'DELETE' }); reglerWerte = {}; reglerZeichnen(); $('reglerStatus').textContent = 'Standard wiederhergestellt ✓'; }
-  catch { $('reglerStatus').textContent = 'Zurücksetzen fehlgeschlagen'; }
+  if (!await frage('Alles zurücksetzen?', 'Alle Regler gehen auf den Standard zurück, auch deine Abstände.', 'Zurücksetzen', true)) return;
+  try { const r = await fetch(fbBasis() + 'einstellungen.json', { method: 'DELETE' }); if (!r.ok) throw 0; reglerWerte = {}; reglerOffen = {}; if (reglerStd) reglerZeichnen(); $('reglerStatus').textContent = ''; sag('Alles steht wieder auf Standard.'); }
+  catch { sag('Nicht zurückgesetzt. Prüf dein Internet.'); }
 };
 
 // ===================== Screenshots =====================
@@ -919,8 +1229,8 @@ async function shotsLaden(erzwingen) {
   try {
     const j = await (await fetch(fbBasis() + 'screenshots.json?shallow=true')).json();
     shotKeys = j ? Object.keys(j).sort() : [];
-    const neu = shotKeys[shotKeys.length - 1];
-    if (neu && (!shotAktiv || (shotAktiv.auto && shotAktiv.k !== neu))) await shotZeigen(neu, true);
+    const neuester = shotKeys[shotKeys.length - 1];
+    if (neuester && (!shotAktiv || (shotAktiv.auto && shotAktiv.k !== neuester))) await shotZeigen(neuester, true);
     else shotListe();
   } catch {}
 }
@@ -929,16 +1239,16 @@ async function shotZeigen(k, auto) {
   shotListe();
   try {
     const j = await (await fetch(fbBasis() + 'screenshots/' + k + '.json')).json();
-    if (!j || !j.bild) return;
+    if (!j || !j.bild || shotAktiv.k !== k) return;
     $('shotBild').src = 'data:image/jpeg;base64,' + j.bild;
     $('shotBild').style.display = 'block'; $('shotLeer').style.display = 'none';
-    $('shotZeit').textContent = zeit(j.t / 1000, true) + (j.grund === 'auf Wunsch' ? ' · auf Wunsch' : '');
+    $('shotZeit').textContent = zeit(j.t / 1000, true);
   } catch {}
 }
 function shotListe() {
-  $('shotListe').innerHTML = shotKeys.slice(-12).reverse().map(k => `<button data-k="${k}" class="${shotAktiv && shotAktiv.k === k ? 'an' : ''}">${new Date(+k).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</button>`).join('');
-  $('shotListe').querySelectorAll('button').forEach(b => b.onclick = () => shotZeigen(b.dataset.k, b.dataset.k === shotKeys[shotKeys.length - 1]));
+  $('shotListe').innerHTML = shotKeys.length < 2 ? '' : shotKeys.slice(-12).reverse().map(k => `<button data-k="${esc(k)}" class="${shotAktiv && shotAktiv.k === k ? 'an' : ''}">${uhr(+k / 1000)}</button>`).join('');
 }
+$('shotListe').onclick = e => { const k = e.target.dataset.k; if (k) shotZeigen(k, k === shotKeys[shotKeys.length - 1]); };
 $('shotBild').onclick = () => $('shotBild').classList.toggle('gross');
 setInterval(() => { if (!document.hidden && aktuelleSeite === 'home') shotsLaden(); }, 60000);
 
@@ -1019,15 +1329,15 @@ function bwLinienDiagramm(ab, bereich) {
   const t0 = ab[0].t, t1 = ab[ab.length - 1].t;
   const X = t => L + (W - L - R) * (t - t0) / ((t1 - t0) || 1);
   const Y = v => O + (H - O - U) * (1 - (v - sk.a) / ((sk.b - sk.a) || 1));
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="BedWars-Spieler im Verlauf">`;
-  for (const v of sk.ticks) svg += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2d343c" stroke-width="1"/><text x="${L - 5}" y="${Y(v) + 3}" text-anchor="end">${v >= 1000 ? (v / 1000).toLocaleString('de-DE') + 'k' : v}</text>`;
+  let svg = `<svg class="d" viewBox="0 0 ${W} ${H}" role="img" aria-label="BedWars-Spieler im Verlauf">`;
+  for (const v of sk.ticks) svg += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rand)" stroke-width="1"/><text x="${L - 5}" y="${Y(v) + 3}" text-anchor="end">${v >= 1000 ? (v / 1000).toLocaleString('de-DE') + 'k' : v}</text>`;
   // Spanne min-max als Flaeche, Durchschnitt als Linie
   const band = ab.map(a => `${X(a.t).toFixed(1)},${Y(a.max).toFixed(1)}`).join(' ') + ' ' + ab.slice().reverse().map(a => `${X(a.t).toFixed(1)},${Y(a.min).toFixed(1)}`).join(' ');
-  if (ab.some(a => a.max > a.min)) svg += `<polygon points="${band}" fill="var(--gruen)" opacity=".15"/>`;
-  svg += `<polyline points="${ab.map(a => `${X(a.t).toFixed(1)},${Y(a.avg).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--gruen)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (ab.some(a => a.max > a.min)) svg += `<polygon points="${band}" fill="var(--reihe1)" opacity=".16"/>`;
+  svg += `<polyline points="${ab.map(a => `${X(a.t).toFixed(1)},${Y(a.avg).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--reihe1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
   // x-Beschriftung: 5 Marken
   for (let i = 0; i < 5; i++) { const t = t0 + (t1 - t0) * i / 4; svg += `<text x="${X(t)}" y="${H - 5}" text-anchor="${i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}">${bwZeitText(t, bereich, true)}</text>`; }
-  svg += `<line id="bwKreuz" x1="0" x2="0" y1="${O}" y2="${H - U}" stroke="var(--grau)" stroke-width="1" style="display:none"/><circle id="bwPunkt" r="4.5" fill="var(--gruen)" stroke="var(--karte)" stroke-width="2" style="display:none"/>`;
+  svg += `<line id="bwKreuz" x1="0" x2="0" y1="${O}" y2="${H - U}" stroke="var(--grau)" stroke-width="1" style="display:none"/><circle id="bwPunkt" r="5" fill="var(--reihe1)" stroke="var(--karte)" stroke-width="2" style="display:none"/>`;
   bwLinie = ab.map(a => ({ x: X(a.t), y: Y(a.avg), a }));
   return svg + '</svg>';
 }
@@ -1051,19 +1361,19 @@ $('bwChartBox').addEventListener('pointerleave', bwHoverWeg);
 let bwStunden = [];
 function bwTagDiagramm() {
   const p = bwPunkte('r30d').filter(x => x[1] != null);
-  if (p.length < 24) { $('bwTagText').textContent = ''; return '<p class="leer">Wird gesammelt – nach ein paar Stunden siehst du hier, wann am meisten los ist.</p>'; }
+  if (p.length < 24) { $('bwTagText').textContent = ''; return '<p class="leer">Dafür fehlen noch Daten. Nach ein paar Stunden siehst du hier, wann am meisten los ist.</p>'; }
   const s = new Array(24).fill(0), n = new Array(24).fill(0);
   for (const [t, v] of p) { const h = new Date(t * 1000).getHours(); s[h] += v; n[h]++; }
   bwStunden = s.map((v, i) => n[i] ? v / n[i] : 0);
   const W = 340, H = 140, L = 4, U = 18, O = 8, max = Math.max(...bwStunden) || 1, b = (W - L) / 24, jetzt = new Date().getHours();
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Durchschnittliche BedWars-Spieler pro Uhrzeit">`;
+  let svg = `<svg class="d" viewBox="0 0 ${W} ${H}" role="img" aria-label="Durchschnittliche BedWars-Spieler pro Uhrzeit">`;
   bwStunden.forEach((v, h) => {
     const hh = (H - U - O) * v / max, x = L + h * b;
-    svg += `<path d="M${x + 1},${H - U} v${-(hh - 4)} q0,-4 4,-4 h${b - 10} q4,0 4,4 v${hh - 4} z" fill="var(--gruen)" opacity="${h === jetzt ? 1 : .45}"/>`;
+    svg += `<path d="M${x + 1},${H - U} v${-(hh - 4)} q0,-4 4,-4 h${b - 10} q4,0 4,4 v${hh - 4} z" fill="${h === jetzt ? 'var(--reihe1)' : '#4a5a55'}"/>`;
     if (h % 3 === 0) svg += `<text x="${x + b / 2}" y="${H - 4}" text-anchor="middle">${h}</text>`;
   });
   const top = bwStunden.indexOf(Math.max(...bwStunden)), tief = bwStunden.indexOf(Math.min(...bwStunden.filter(Boolean)));
-  $('bwTagText').textContent = `Am meisten los um ${top} Uhr (Ø ${zahl(bwStunden[top])}), am wenigsten um ${tief} Uhr (Ø ${zahl(bwStunden[tief])}). Hell = jetzt.`;
+  $('bwTagText').textContent = `Am meisten ist um ${top} Uhr los (${zahl(bwStunden[top])}), am wenigsten um ${tief} Uhr (${zahl(bwStunden[tief])}). Grün ist jetzt.`;
   return svg + '</svg>';
 }
 function bwTagHover(ev) {
@@ -1081,16 +1391,17 @@ function bwZeichnen() {
   if (!fbAn()) { $('bwUnter').textContent = 'Erst in den Optionen Firebase eintragen.'; return; }
   const live = bwDaten.live;
   if (live && live.bw != null) {
-    $('bwJetzt').innerHTML = `${zahl(live.bw)}<small>Spieler</small>`;
+    $('bwJetzt').innerHTML = pixelZahl(live.bw);
+    $('bwJetzt').classList.toggle('alt', Date.now() - live.t > 7200000);
     const alt = Math.round((Date.now() - live.t) / 60000);
     $('bwStand').textContent = alt < 1 ? 'gerade eben' : alt < 90 ? `vor ${alt} Min` : 'Stand ' + zeit(live.t / 1000, true);
     $('bwWarnung').style.display = alt > 120 ? 'block' : 'none';
-    $('bwWarnung').textContent = 'Diese Zahlen sind alt: Der Sammler auf GitHub liefert seit ' + zeit(live.t / 1000, true) + ' Uhr nichts mehr.';
+    $('bwWarnung').textContent = 'Diese Zahlen sind alt. Der Sammler auf GitHub liefert seit ' + zeit(live.t / 1000, true) + ' Uhr nichts mehr.';
     let unter = `${(100 * live.bw / live.total).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % von ${zahl(live.total)} auf Hypixel`;
     const p24 = bwPunkte('r24h').filter(x => x[1] != null);
     if (p24.length > 2 && Date.now() / 1000 - p24[0][0] > 20 * 3600) {
       const vor = p24[0][1], d = (live.bw - vor) / vor * 100;
-      unter += ` · <span class="${d >= 0 ? 'auf' : 'ab'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %</span> ggü. gestern`;
+      unter += ` · <span class="${d >= 0 ? 'auf' : 'ab'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %</span> zu gestern`;
     }
     // BedWars-Modi
     const modi = Object.entries(live.bwModi || {}).map(([k, v]) => [k, typeof v === 'number' ? v : 0]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -1104,11 +1415,11 @@ function bwZeichnen() {
     const max = spiele.length ? spiele[0][1] : 1;
     $('bwGesamt').textContent = zahl(live.total) + ' online';
     $('bwSpiele').innerHTML = spiele.map(([k, v]) => `<div class="spiel${k === 'BEDWARS' ? ' bw' : ''}"><span>${esc(SPIELNAMEN[k] || k)}</span><div class="bar" style="width:${Math.max(2, 100 * v / max)}%"></div><span>${zahl(v)}</span></div>`).join('');
-  } else $('bwUnter').textContent = 'Noch keine Daten – der Sammler auf GitHub läuft alle 10 Minuten.';
+  } else $('bwUnter').textContent = 'Noch keine Daten. Der Sammler auf GitHub läuft alle 10 Minuten.';
 
   // Verlauf
   const roh = bwPunkte(bwBereich);
-  $('bwQuelle').textContent = 'Offizielle Hypixel-Zahlen, alle 10 Minuten gesammelt' + (bwV.length ? ' – Verlauf seit ' + new Date(bwV[0][0] * 1000).toLocaleDateString('de-DE') : '') + '.';
+  $('bwQuelle').textContent = 'Offizielle Hypixel-Zahlen, alle 10 Minuten gesammelt' + (bwV.length ? ', Verlauf seit ' + new Date(bwV[0][0] * 1000).toLocaleDateString('de-DE') : '') + '.';
   const ab = bwAbschnitte(roh, bwBereich === 'r24h' ? 150 : 220);
   $('bwChart').innerHTML = bwLinienDiagramm(ab, bwBereich);
   const werte = roh.filter(x => x[1] != null);
@@ -1131,7 +1442,7 @@ document.querySelectorAll('#bwBereich button').forEach(b => {
 setInterval(() => { if (!document.hidden) bwAktualisieren(); }, 60000);
 
 // ===================== Start =====================
-zeigeSeite(einst.thema || fbAn() ? lade('mcbot-seite', 'home') : 'einst');
+zeigeSeite(einst.thema || fbAn() ? lade('mcbot-seite', 'home') : 'app');
 aktualisieren();
 setInterval(() => { if (!document.hidden) aktualisieren(); }, 30000);
 setInterval(zeichneAlles, 15000);

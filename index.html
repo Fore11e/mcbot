@@ -8,263 +8,388 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MC Bot">
-<meta name="theme-color" content="#111215">
+<meta name="theme-color" content="#0a1930">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <style>
-/* Farbe bedeutet hier immer einen Zustand: gruen = laeuft, gelb = wartet/Achtung, rot = aus/gefaehrlich, blau = Lobby */
+@font-face{font-family:MCBlock;src:url(data:font/ttf;base64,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)}
+@font-face{font-family:MCSchnee;src:url(data:font/ttf;base64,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)}
+/* Farbe bedeutet hier immer einen Zustand: gruen = laeuft, gelb = wartet/Achtung, rot = aus/gefaehrlich, blau = Lobby.
+   Alles ist auf ein Raster von 3 Punkten gebaut (ein gemalter Pixel). Pixelschrift nur in 20, 25, 30, 40 oder 60 px, sonst wird sie unscharf. */
 :root{
   color-scheme:dark;
-  --bg:#111215;--karte:#1a1c21;--karte2:#25282f;--rand:#30343d;--text:#f3f4f6;--grau:#a0a6b1;
-  --gruen:#3ccb82;--gelb:#f4c04e;--rot:#ff6a5f;--blau:#6aa5ff;--lila:#6aa5ff;
+  --bg:#0c121d;--karte:#162033;--karte2:#23304a;--rand:#2b3a55;--text:#f1f6fc;--grau:#a3b3ca;
+  --gruen:#4ad991;--gelb:#ffc857;--rot:#ff7a6e;--blau:#7fb0ff;--lila:#7fb0ff;
   --reihe1:#2fb573;--reihe2:#4a8ff0;
-  --papier:#f2e6cb;--tinte:#2c2217;
+  --schnee:#e8f0f9;--schnee2:#b3c8e2;--taste:#e8f0f9;--taste2:#b3c8e2;--tinte:#14213a;--tinte2:#465a78;
+  --papier:#f2e6cb;--buchtinte:#2c2217;
   --oben:env(safe-area-inset-top,0px);--unten:env(safe-area-inset-bottom,0px);
+  --ecke:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));
+  --feder:cubic-bezier(.3,1.5,.5,1);--gleiten:cubic-bezier(.25,1.08,.4,1);--weich:cubic-bezier(.2,.8,.2,1);
+  --pixel:MCBlock,ui-monospace,Menlo,monospace;
 }
+@supports(transition-timing-function:linear(0,1)){:root{--feder:linear(0,0.064,0.22,0.418,0.621,0.803,0.949,1.052,1.116,1.144,1.146,1.129,1.103,1.073,1.044,1.019,1,0.987,0.981,0.978,0.979,0.982,0.987,0.991,0.995,0.999,1.001,1.002,1.003,1.003,1.003,1.002,1);--gleiten:linear(0,0.027,0.095,0.188,0.291,0.396,0.498,0.592,0.676,0.749,0.81,0.861,0.903,0.935,0.961,0.98,0.993,1.003,1.009,1.013,1.015,1.015,1.015,1.014,1.012,1.011,1.009,1.008,1.006,1.005,1.004,1.003,1)}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0 auto;max-width:620px;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;padding-bottom:calc(88px + var(--unten));overflow-x:clip}
+body{margin:0 auto;max-width:620px;min-height:100vh;background:var(--bg) var(--stein) 0 0/144px 144px;color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;padding-bottom:calc(96px + var(--unten));overflow-x:clip}
 button,input{font:inherit;color:inherit}
-button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
-button:active{opacity:.65}
-:focus-visible{outline:2px solid var(--blau);outline-offset:2px}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;transition:transform .5s var(--feder)}
+button:active:not(:disabled){transform:translateY(2px) scale(.965);transition-duration:.07s}
+:focus-visible{outline:3px solid var(--blau);outline-offset:-3px}
 h1,h2,h3,p{margin:0}
-svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.i{width:24px;height:24px;flex:none;fill:currentColor}
+canvas{image-rendering:pixelated}
+.karte h2,.titel,dialog h2{font-family:var(--pixel);font-weight:400;font-size:20px;line-height:1.2;-webkit-font-smoothing:none}
+
+/* ---- Zustand ---- */
+body{--z:var(--grau)}body[data-z=an]{--z:var(--gruen)}
+body[data-z=pause]{--z:var(--gelb);--schnee:#f6e9e3;--schnee2:#d6b4b6}
+body[data-z=aus]{--z:var(--rot);--schnee:#c7d0dc;--schnee2:#92a0b3}
 
 /* ---- Kopf der Unterseiten ---- */
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(14px + var(--oben)) 16px 10px}
-header .zeile1{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header h1{font-size:32px;line-height:1.1;font-weight:750;letter-spacing:-.025em}
+header{position:sticky;top:-42px;z-index:5;background:var(--bg) var(--stein) 0 0/144px 144px;padding-bottom:18px}
 body[data-s=home] header{display:none}
-.pill{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--grau);white-space:nowrap}
+.kopfbox{position:relative;overflow:hidden;height:calc(92px + var(--oben));padding:calc(9px + var(--oben)) 16px 0;background:#0a1930}
+.kopfbox canvas{position:absolute;left:0;bottom:0}
+#kopfBild{transform:translateX(calc(var(--i,0)*-15px));transition:transform .8s var(--weich)}
+#motiv{left:auto;right:14px;bottom:9px}
+#kopfSchnee,#schnee{inset:0;width:100%;height:100%}
+.kopfbox .pill,.kopfbox h1{position:relative}
+/* Beim Scrollen wird der Kopf niedriger: der Titel geht, der Zustand bleibt stehen */
+.pill,.kopfbox h1,#motiv{transition:transform .45s var(--weich),opacity .25s}
+.runter .pill{transform:translateY(43px)}
+.runter .kopfbox h1,.runter #motiv{opacity:0}
+.kopfbox h1{margin-top:4px;font:400 30px/1.15 var(--pixel);color:#a9c9ef;width:fit-content}
+.pill{display:flex;align-items:center;gap:7px;height:22px;font-size:14px;font-weight:600;color:#e4edf8;white-space:nowrap}
 .pill span:last-child{overflow:hidden;text-overflow:ellipsis}
-header h1,.dot{flex:none}
-.dot{width:9px;height:9px;background:var(--z)}
-body{--z:var(--grau)}body[data-z=an]{--z:var(--gruen)}body[data-z=pause]{--z:var(--gelb)}body[data-z=aus]{--z:var(--rot)}
-.seg{display:flex;background:var(--karte);border-radius:11px;padding:3px;gap:2px}
-.seg:empty{display:none}
-#segs{margin-top:12px}
-.seg button{flex:1;min-height:36px;padding:0 10px;border-radius:8px;color:var(--grau);font-size:14px;font-weight:600;white-space:nowrap}
-.seg button.an{background:var(--karte2);color:var(--text)}
+.dot{flex:none;width:9px;height:9px;background:var(--z);box-shadow:0 0 0 3px color-mix(in srgb,var(--z) 28%,transparent)}
+.schneeschrift{position:relative}
+.schneeschrift::after{content:attr(data-t);position:absolute;inset:0;font-family:MCSchnee;color:#fff;pointer-events:none;speak:never}
+.kopfbox+.seg:not(:empty){margin:18px 16px -6px}
+header::after{content:"";position:absolute;left:0;right:0;top:calc(91px + var(--oben));height:18px;background:var(--kante) 0 0/192px 18px;pointer-events:none}
+/* Reiter: die Auswahl gleitet */
+.seg{position:relative;overflow:hidden;display:flex;background:#0a101b;padding:3px;gap:3px;clip-path:var(--ecke)}
 .karte .seg{background:var(--bg)}
-.zahl{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--rot);color:#2a0704;font-size:11px;line-height:18px;font-weight:700;text-align:center;font-style:normal}
+.seg:empty{display:none}
+.seg::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:var(--w,0);transform:translateX(var(--x,0));background:var(--karte2);box-shadow:inset 0 3px 0 #ffffff1a;transition:transform .5s var(--gleiten)}
+.seg.sofort::before{transition:none}
+.seg button{position:relative;flex:1;min-height:42px;padding:0 8px;color:var(--grau);font-size:14px;font-weight:600;white-space:nowrap}
+.seg button.an{color:var(--text)}
+.zahl{display:inline-block;min-width:20px;padding:0 5px;background:var(--rot);color:#2a0704;font-size:12px;line-height:19px;font-weight:700;text-align:center;font-style:normal;clip-path:var(--ecke)}
 
 /* ---- Startbild ---- */
-.held{position:relative;overflow:hidden;height:calc(318px + var(--oben));padding:calc(14px + var(--oben)) 20px 0;background:linear-gradient(#10131c,#1d2438 55%,#3a4768)}
-[data-z=an] .held{background:linear-gradient(#0b1a1a,#123c37 50%,#3d9a78)}
-[data-z=pause] .held{background:linear-gradient(#17131f,#4a2a3c 50%,#d28a52)}
-[data-z=aus] .held{background:linear-gradient(#101114,#1e2026 55%,#373a43)}
-.held canvas{position:absolute;right:0;bottom:0;width:420px;height:222px;image-rendering:pixelated}
-[data-z=aus] .held canvas{filter:grayscale(.85) brightness(.7)}
-.held .marke{position:relative;display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:#ffffffc9}
+.held{position:relative;overflow:hidden;height:calc(318px + var(--oben));padding:calc(12px + var(--oben)) 20px 0;background:#0a1930;touch-action:pan-y}
+.szenebox{position:absolute;inset:0;pointer-events:none}
+.szenebox canvas{position:absolute;left:0;top:0}
+.polar{opacity:.95;animation:ziehen 26s ease-in-out infinite alternate}
+.polar+.polar{animation-duration:37s;animation-direction:alternate-reverse}
+.lampe{opacity:.75;animation:funkeln 2.6s ease-in-out infinite alternate}
+.lampe.b{animation-duration:3.4s;animation-delay:-1.3s}.lampe.c{animation-duration:4.3s;animation-delay:-2.9s}
+[data-z=pause] .lampe{animation:funkeln 3.8s ease-in-out infinite alternate}
+[data-z=warte] .lampe{animation:none}
+#diamant{animation:schweben 2.4s ease-in-out infinite alternate}
+[data-z=aus] #diamant,[data-z=pause] #diamant{animation:none}
+#nummer.neu{animation:fallen .7s var(--feder)}
+#szeneAlt{opacity:0}
+.fern .szenebox canvas{animation-play-state:paused}
+@keyframes ziehen{from{transform:translateX(0)}to{transform:translateX(-72px)}}
+@keyframes funkeln{from{opacity:.3}to{opacity:1}}
+@keyframes schweben{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
+@keyframes fallen{from{opacity:0;transform:translateY(-26px)}}
+.held .marke{position:relative;display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:#dbe6f4}
 .held .marke span:last-child{font-variant-numeric:tabular-nums;font-weight:500}
-.held h1{position:relative;margin-top:16px;font-size:44px;line-height:1.02;font-weight:800;letter-spacing:-.035em;color:#fff}
-.held p{position:relative;margin-top:6px;font-size:16px;font-weight:500;color:#ffffffd9}
-.band{display:grid;grid-template-columns:repeat(4,1fr);background:var(--karte)}
-.band div{padding:14px 4px 13px;text-align:center}
-.band b{display:block;font-size:21px;line-height:1.15;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.band span{font-size:13px;color:var(--grau)}
+.held h1{position:relative;margin-top:14px;font:400 40px/1.05 var(--pixel);color:#c4d8f2;width:fit-content}
+[data-z=an] .held h1{color:#5fe6a2}[data-z=pause] .held h1{color:#ffc857}[data-z=aus] .held h1{color:#ff8a7f}
+.held p{position:relative;margin-top:5px;font-size:16px;font-weight:550;color:#f1f6fc}
+/* Zahlen von heute, in den Schnee geschrieben */
+.band{position:relative;display:grid;grid-template-columns:repeat(4,1fr);background:var(--schnee);color:var(--tinte);padding:4px 6px 9px}
+.band::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:18px;background:var(--kante) 0 0/192px 18px;pointer-events:none}
+.band div{padding:5px 2px 0;text-align:center}
+.band b{display:block;font:400 25px/1.15 var(--pixel);white-space:pre}
+.band span.was{font-size:13px;font-weight:550;color:var(--tinte2)}
+.band b,.pixel,.werte b{clip-path:inset(-4px -3px)}
+.rollt{display:inline-block;position:relative;animation:rollrein .55s var(--feder) both;animation-delay:calc(var(--n)*45ms)}
+.rollt::before{content:attr(data-v);position:absolute;left:0;top:0;opacity:0;transform:translateY(-85%);animation:rollraus .3s ease-in both;animation-delay:calc(var(--n)*45ms)}
+@keyframes rollrein{from{transform:translateY(70%);opacity:0}45%{opacity:1}}
+@keyframes rollraus{from{opacity:1;transform:translateY(-70%)}to{opacity:0;transform:translateY(-130%)}}
 
-main{padding:0 16px}
+main{padding:0 16px;overflow-x:clip}
 .seite{display:none}.seite.aktiv{display:block}
+.seite.vonrechts{--her:22px;animation:seiterein .42s var(--weich)}.seite.vonlinks{--her:-22px;animation:seiterein .42s var(--weich)}
+@keyframes seiterein{from{opacity:0;transform:translateX(var(--her))}}
 #s-home{margin:0 -16px}#s-home>.innen{padding:0 16px}
 
 /* ---- Bausteine ---- */
-.karte{background:var(--karte);border-radius:18px;padding:16px;margin-top:14px}
-.karte h2,.titel{font-size:18px;line-height:1.25;font-weight:700;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.titel{margin:28px 2px 10px}
-h2 small{font-size:14px;font-weight:500;color:var(--grau);letter-spacing:0}
-h2 a,h2 button.link{font-size:14px;font-weight:600;color:var(--blau);min-height:32px}
-.knopf{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;padding:0 14px;border-radius:14px;background:var(--karte2);font-size:16px;font-weight:650}
-.knopf.haupt{background:var(--text);color:#15161a}
-.knopf.gut{background:var(--gruen);color:#06210f}
-.knopf.weg{background:var(--rot);color:#2a0704}
-button:disabled{opacity:.45;cursor:default}
-.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.steuer{display:grid;gap:10px;margin-top:14px}
-#haupt{display:flex;gap:10px}
-#haupt .knopf{min-height:58px;font-size:18px;font-weight:700}
-.werkzeug{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.werkzeug button{display:grid;justify-items:center;gap:5px;padding:11px 0 9px;border-radius:14px;background:var(--karte);font-size:13px;font-weight:550;color:var(--grau)}
+.karte{position:relative;padding:16px;margin-top:14px;background:linear-gradient(var(--karte),var(--karte)) 0 3px/100% calc(100% - 6px) no-repeat,linear-gradient(var(--karte),var(--karte)) 3px 0/calc(100% - 6px) 100% no-repeat}
+/* Die oberste Karte einer Seite liegt im Freien, auf ihr bleibt Schnee liegen */
+.karte.dach{margin-top:22px;padding-top:26px}
+.karte.dach::before{content:"";position:absolute;left:-3px;right:-3px;top:-9px;height:24px;background:var(--decke) 0 0/192px 24px;pointer-events:none}
+.karte h2,.titel{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.titel{margin:30px 2px 10px}
+h2 small{font:500 14px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--grau);text-align:right;-webkit-font-smoothing:auto}
+h2 a,h2 button.link{font:600 14px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--blau);min-height:40px;padding:0 4px;-webkit-font-smoothing:auto}
+.knopf{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;padding:0 12px 3px;background:var(--karte2);box-shadow:inset 0 3px 0 #ffffff14,inset 0 -5px 0 #0000003d;clip-path:var(--ecke);font-size:16px;font-weight:650}
+.knopf.haupt{background:var(--taste);color:var(--tinte);box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 var(--taste2)}
+.knopf.gut{background:var(--gruen);color:#04240f;box-shadow:inset 0 3px 0 #ffffff59,inset 0 -6px 0 #0000002e}
+.knopf.weg{background:var(--rot);color:#2a0704;box-shadow:inset 0 3px 0 #ffffff59,inset 0 -6px 0 #0000002e}
+button:disabled{opacity:.5;cursor:default}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.steuer{display:grid;gap:9px;margin-top:29px}
+#haupt{display:flex;flex-wrap:wrap;gap:9px}
+#btnWeiter:not([style*=none])~#btnPause{background:var(--karte2);color:var(--text);box-shadow:inset 0 3px 0 #ffffff14,inset 0 -6px 0 #0000003d}
+#haupt .knopf{flex:1 1 220px;white-space:nowrap;min-height:62px;font:400 20px/1 var(--pixel);padding-bottom:5px;gap:12px}
+.werkzeug{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.werkzeug button{display:grid;justify-items:center;gap:5px;padding:11px 0 12px;background:var(--karte);box-shadow:inset 0 3px 0 #ffffff0f,inset 0 -4px 0 #0000003d;clip-path:var(--ecke);font-size:13px;font-weight:600;color:var(--grau)}
 .werkzeug svg{color:var(--text)}
 .werkzeug .rot svg{color:var(--rot)}
 .hinweis{color:var(--grau);font-size:14px;margin-top:10px}
 .hinweis:empty{display:none}
 .leer{color:var(--grau);font-size:15px}
-.warnung{background:#f4c04e1f;color:var(--gelb);border-radius:12px;padding:11px 13px;font-size:14px;margin-top:12px}
+.leer.allein{padding:104px 24px 0;margin-top:26px;text-align:center;background:var(--golem) 50% 0/90px 95px no-repeat}
+.warnung{background:#2f2a22;color:var(--gelb);box-shadow:inset 3px 0 0 var(--gelb);padding:11px 13px 11px 15px;font-size:14px;margin-top:12px}
 
-/* ---- Buch (sieht aus wie eine Buchseite) ---- */
-.offen{background:var(--papier);color:var(--tinte);border-radius:6px;padding:18px 18px 16px;margin-top:14px;box-shadow:inset 0 0 0 3px #d9c69c}
-.offen h2{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:#7a6239;margin-bottom:8px}
+/* ---- Buch: klappt auf wie eins aus dem Spiel ---- */
+.offen{position:relative;perspective:900px;margin-top:32px;background:var(--papier);color:var(--buchtinte);padding:18px 18px 18px 26px;clip-path:none;box-shadow:inset 0 0 0 3px #d9c69c,inset 15px 0 0 #e2d0a6,0 6px 0 #5a2f22,6px 6px 0 #5a2f22,-6px 6px 0 #5a2f22,-6px -6px 0 #7c4432,6px -6px 0 #7c4432;animation:buchrein .7s var(--feder)}
+.offen .deckel{position:absolute;inset:-6px;background:#7c4432;box-shadow:inset 0 0 0 6px #5a2f22,inset 24px 0 0 #6a3828;transform-origin:left;opacity:0;pointer-events:none;animation:deckel .95s .16s cubic-bezier(.5,.05,.3,1) backwards}
+.offen .deckel svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -18px;fill:#e6c98a}
+@keyframes buchrein{from{opacity:0;transform:translateY(26px) scale(.94)}}
+@keyframes deckel{from{opacity:1;transform:rotateY(0)}75%{opacity:1}to{opacity:0;transform:rotateY(-112deg)}}
+.offen h2{display:flex;align-items:center;gap:9px;font:400 20px/1.2 var(--pixel);color:#6d5529;margin-bottom:9px}
 .offen p{font-size:19px;line-height:1.35;font-weight:550;white-space:pre-line;overflow-wrap:anywhere}
-.offen .knopf{margin-top:16px;width:100%;border-radius:6px;color:#fff;font-weight:750}
-#buchJa{background:#1f7d45}
+.offen .knopf{margin-top:16px;font:400 25px/1 var(--pixel);min-height:60px;color:#fff}
+#buchJa{background:#1f7d45;box-shadow:inset 0 3px 0 #ffffff40,inset 0 -6px 0 #0000003d}
 
-/* ---- Lobbys ---- */
-.lobbys{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:10px}
-.lobbys button{height:46px;border-radius:10px;background:var(--karte2);font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
-.lobbys button.an{background:var(--gruen);color:#06210f;font-weight:800}
+/* ---- Lobbys: Faecher wie im Kisten-Menue ---- */
+.lobbys,.lobzahl{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.lobzahl{margin-top:0}
+.lobbys button,.lobzahl button,.meldung .bild{background:#1c2940;box-shadow:inset 3px 3px 0 #0a111e,inset -3px -3px 0 #3a4c6b}
+.lobbys button{height:48px;font:400 20px/1 var(--pixel)}
+.lobbys button.an{background:var(--gruen);color:#04240f;box-shadow:inset 3px 3px 0 #a6f3cb,inset -3px -3px 0 #22895a}
 
 /* ---- Bildschirm ---- */
-.schirm{position:relative;border-radius:18px;overflow:hidden;background:var(--karte);min-height:120px}
+.schirm{position:relative;overflow:hidden;background:var(--karte);min-height:120px;clip-path:var(--ecke)}
+.schirm:has(.gross){clip-path:none;overflow:visible}
 .schirm .leer{padding:44px 20px;text-align:center}
 #shotBild{display:none;width:100%;cursor:zoom-in}
-#shotBild.gross{position:fixed;inset:0;z-index:20;width:100%;height:100%;object-fit:contain;background:#000;cursor:zoom-out}
-.reiter{display:flex;gap:7px;overflow-x:auto;margin:10px -16px 0;padding:0 16px;scrollbar-width:none}
+#shotBild.gross{position:fixed;inset:0;z-index:20;width:100%;height:100%;object-fit:contain;background:#000;cursor:zoom-out;animation:auf .3s var(--weich)}
+@keyframes auf{from{opacity:0;transform:scale(.94)}}
+.reiter{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:0 16px;scrollbar-width:none}
 .reiter::-webkit-scrollbar{display:none}
 .reiter:empty{display:none}
-.reiter button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;background:var(--karte);color:var(--grau);font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.reiter button.an{background:var(--text);color:#15161a}
+.reiter button{flex:none;min-height:42px;padding:0 13px;background:var(--karte);clip-path:var(--ecke);color:var(--grau);font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reiter button.an{background:var(--taste);color:var(--tinte);box-shadow:inset 0 -3px 0 var(--taste2)}
 
 /* ---- Reihen ---- */
-.liste{background:var(--karte);border-radius:18px;overflow:hidden}
+.liste{background:var(--karte);overflow:hidden;clip-path:var(--ecke)}
 .reihe{display:flex;align-items:center;gap:13px;width:100%;min-height:62px;padding:10px 16px;text-align:left}
-.reihe+.reihe{border-top:1px solid var(--rand)}
+button.reihe:active:not(:disabled){transform:none;background:var(--karte2)}
+.reihe+.reihe{border-top:3px solid var(--bg)}
 .reihe>span:nth-child(2){flex:1}
 .reihe b{display:block;font-weight:600}
 .reihe small{display:block;font-size:14px;color:var(--grau)}
-.schalter{flex:none;width:48px;height:29px;border-radius:15px;background:#4a4f5a;position:relative;transition:background .18s}
-.schalter::after{content:"";position:absolute;left:3px;top:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:transform .18s}
-[aria-checked=true] .schalter,input:checked+.schalter{background:var(--gruen)}
-[aria-checked=true] .schalter::after,input:checked+.schalter::after{transform:translateX(19px)}
+.schalter{flex:none;width:54px;height:30px;background:#4a5872;position:relative;clip-path:var(--ecke)}
+.schalter::before{content:"";position:absolute;inset:0;background:var(--gruen);opacity:0;transition:opacity .2s}
+.schalter::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;background:#f1f6fc;box-shadow:inset 0 -3px 0 #b3c8e2;transition:transform .45s var(--feder)}
+[aria-checked=true] .schalter::before,input:checked+.schalter::before{opacity:1}
+[aria-checked=true] .schalter::after,input:checked+.schalter::after{transform:translateX(24px)}
 
+/* Lange Listen: was nicht zu sehen ist, rechnet der Browser nicht aus */
+.zeile,.blase,.meldung{content-visibility:auto;contain-intrinsic-size:auto 100px auto 58px}
 /* ---- Log ---- */
-.tag{margin:22px 2px 8px;font-size:15px;font-weight:700}
+.tag{margin:24px 2px 8px;font:400 20px/1.2 var(--pixel);color:#cfe2f8}
 .tag:first-child{margin-top:4px}
-.zeile{display:grid;grid-template-columns:auto 7px 1fr;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid #23262d;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.zeile{display:grid;grid-template-columns:auto 6px 1fr;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid #1d283b;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 .tag+.zeile,.zeile:first-child{border-top:0}
 .zeile time{color:var(--grau);font-size:13px;font-variant-numeric:tabular-nums}
-.zeile i{width:7px;height:7px;background:var(--p,#4a4f5a);transform:translateY(-1px)}
-mark{background:#f4c04e33;color:var(--gelb);border-radius:3px;padding:0 2px}
+.zeile i{width:6px;height:6px;background:var(--p,#5a6b88);transform:translateY(-2px)}
+mark{background:#4a3a14;color:var(--gelb);padding:0 2px}
 
 /* ---- Chat ---- */
 .schreiben{display:flex;gap:8px}
-input[type=search],input[type=text],input[type=url]{width:100%;min-height:50px;padding:0 15px;border:1px solid transparent;border-radius:14px;background:var(--karte);font-size:16px;appearance:none}
-input::placeholder{color:#868d99}
+input[type=search],input[type=text],input[type=url]{width:100%;min-height:52px;padding:0 15px;border:3px solid transparent;border-radius:0;background:var(--karte);clip-path:var(--ecke);font-size:16px;appearance:none}
+input::placeholder{color:#94a4bc}
 input:focus{outline:0;border-color:var(--blau)}
-.schreiben button{flex:none;width:52px;display:grid;place-items:center;border-radius:14px;background:var(--text);color:#15161a}
-.blase{max-width:86%;width:fit-content;margin-top:8px;padding:9px 13px 10px;border-radius:16px 16px 16px 5px;background:var(--karte);overflow-wrap:anywhere}
+.schreiben button{flex:none;width:54px;display:grid;place-items:center;padding-bottom:3px;background:var(--taste);color:var(--tinte);clip-path:var(--ecke);box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 var(--taste2)}
+.blase{position:relative;max-width:86%;width:fit-content;margin-top:9px;padding:9px 13px 11px;background:var(--karte);clip-path:var(--ecke);overflow-wrap:anywhere}
 .blase .von{display:flex;gap:8px;align-items:baseline;font-size:13px;color:var(--grau)}
 .blase .von b{color:var(--text);font-weight:650}
-.blase.ich{margin-left:auto;border-radius:16px 16px 5px 16px;background:#1d4a35}
-.blase.ich .von{color:#a9cdb9}
+.blase.ich{margin-left:auto;background:#1b4a39}
+.blase.ich .von{color:#b4d8c5}
 
-/* ---- Meldungen ---- */
-.meldung{display:grid;grid-template-columns:42px 1fr;gap:13px;padding:12px 0;border-top:1px solid #23262d}
+/* ---- Meldungen: jede liegt in einem Fach ---- */
+.meldung{display:grid;grid-template-columns:48px 1fr;gap:13px;padding:12px 0;border-top:1px solid #1d283b}
 .tag+.meldung{border-top:0}
-.meldung .bild{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;background:var(--karte);color:var(--p,var(--text))}
+.meldung .bild{width:48px;height:48px;display:grid;place-items:center;color:var(--p,var(--text))}
 .meldung .kopf{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .meldung b{font-weight:650}
 .meldung time{font-size:13px;color:var(--grau);font-variant-numeric:tabular-nums}
-.meldung p{font-size:15px;color:#c9cdd5;overflow-wrap:anywhere}
+.meldung p{font-size:15px;color:#cdd8e7;overflow-wrap:anywhere}
 
 /* ---- Diagramme ---- */
 .diagramm svg.d{width:100%;height:auto;display:block}
 .diagramm text{fill:var(--grau);font-size:11.5px;font-family:inherit;font-variant-numeric:tabular-nums}
 .legende{display:flex;gap:16px;color:var(--grau);font-size:14px;margin-top:10px}
-.legende i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
-.pixel{display:block;height:56px;width:auto;fill:var(--text)}
-.alt .pixel{fill:#7b818d}
+.legende i{display:inline-block;width:10px;height:10px;margin-right:6px}
+.baut .saeule{animation:wachsen .7s var(--gleiten) both;animation-delay:calc(var(--n)*16ms)}
+.baut .vorhang{animation:aufziehen 1s var(--weich) both}
+.vorhang{transform:scaleX(0);transform-origin:100% 0;pointer-events:none}
+@keyframes wachsen{from{transform:scaleY(0)}}
+@keyframes aufziehen{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.pixel{display:block;width:fit-content;font:400 60px/1 var(--pixel);color:#a9c9ef;white-space:pre;margin:6px 0 2px}
+.alt .pixel{color:#8b9bb4}
 .unter{color:var(--grau);font-size:15px;margin-top:10px}
 .auf{color:var(--gruen)}.ab{color:var(--rot)}
-.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 10px}
-.werte b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 10px}
+.werte b{display:block;font:400 25px/1.2 var(--pixel);white-space:pre}
 .werte span{color:var(--grau);font-size:13px}
+.werte b span{color:inherit;font-size:inherit}
 .chartbox{position:relative;touch-action:pan-y}
-.tip,#tipp{pointer-events:none;background:#050608;border:1px solid var(--rand);border-radius:9px;padding:6px 10px;font-size:13px;white-space:nowrap;display:none;transform:translateX(-50%)}
+.tip,#tipp{pointer-events:none;background:#050a13;border:3px solid var(--rand);padding:5px 10px;font-size:13px;white-space:nowrap;display:none;transform:translateX(-50%)}
 .tip{position:absolute;top:0}
 #tipp{position:fixed;z-index:8}
 .tip b{font-size:15px}
 .spiel{display:grid;grid-template-columns:112px 1fr 56px;align-items:center;gap:10px;font-size:15px;padding:5px 0}
-.spiel .bar{height:10px;border-radius:0 4px 4px 0;background:#5b616d}
+.spiel .bar{height:12px;background:#566580;transform-origin:left}
 .spiel.bw .bar{background:var(--reihe1)}
+.baut .bar{animation:schieben .8s var(--weich) both;animation-delay:calc(var(--n)*50ms)}
+@keyframes schieben{from{transform:scaleX(0)}}
 .spiel span:last-child{text-align:right;color:var(--grau);font-variant-numeric:tabular-nums}
 
-/* ---- Lobby-Zahlen ---- */
-.lobzahl{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+/* ---- Lobby-Zahlen: der Schnee steht so hoch, wie die Lobby voll ist (8 Schichten wie im Spiel) ---- */
 .lobzahl:empty{display:none}
-.lobzahl button{height:62px;border-radius:10px;display:grid;align-content:center;justify-items:center;gap:1px;background:linear-gradient(to top,#2f5796 var(--v),transparent var(--v)) var(--karte2)}
-.lobzahl small{min-width:20px;padding:0 4px;border-radius:5px;font-size:12.5px;line-height:17px;font-weight:600;color:#c3c9d4;font-variant-numeric:tabular-nums}
-.lobzahl small.ich{background:var(--gruen);color:#06210f}
-.lobzahl b{font-size:19px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
-.lobzahl button.an{outline:2px solid var(--text);outline-offset:1px}
+.lobzahl button{height:84px;display:grid;grid-template-rows:auto auto 1fr;justify-items:center;padding:7px 3px 3px}
+.lobzahl small{min-width:22px;padding:0 4px;font-size:13px;line-height:18px;font-weight:600;color:#c3cfe0;font-variant-numeric:tabular-nums}
+.lobzahl small.ich{background:var(--gruen);color:#04240f}
+.lobzahl b{font:400 20px/24px var(--pixel)}
+.lobzahl i{align-self:end;width:100%;height:calc(var(--s)*3px);background:linear-gradient(#fff 3px,#d3e2f3 3px,#a9c2df);transform-origin:bottom}
+.baut.lobzahl i{animation:wachsen .8s var(--feder) both;animation-delay:calc(var(--n)*28ms)}
+.lobzahl button.an{outline:3px solid var(--text);outline-offset:0}
 table.zaehl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 .zaehl th{color:var(--grau);font-size:13px;font-weight:500;text-align:right;padding:0 0 6px}
 .zaehl td{padding:8px 0;border-top:1px solid var(--rand);text-align:right}
 .zaehl th:first-child,.zaehl td:first-child{text-align:left}
 
 /* ---- Regler ---- */
-.gruppe{background:var(--karte);border-radius:18px;margin-top:10px;padding:0 16px}
-.gruppe summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-weight:650;cursor:pointer;list-style:none}
+.gruppe{background:var(--karte);clip-path:var(--ecke);margin-top:9px;padding:0 16px}
+.gruppe summary{display:flex;align-items:center;justify-content:space-between;min-height:58px;font-weight:650;cursor:pointer;list-style:none}
 .gruppe summary::-webkit-details-marker{display:none}
-.gruppe summary svg{color:var(--grau);transition:transform .18s}
+.gruppe summary svg{color:var(--grau);transition:transform .45s var(--feder)}
 .gruppe[open] summary svg{transform:rotate(90deg)}
 .gruppe summary em{margin-left:auto;margin-right:10px;font-style:normal;font-size:14px;font-weight:500;color:var(--gelb)}
 .regler{padding:13px 0;border-top:1px solid var(--rand)}
 .regler .kopf{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;line-height:1.35}
-.regler .wert{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:14px;margin-top:8px}
+.regler .wert{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:14px;margin-top:8px}
 .regler .kopf b{flex:none;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .regler .kopf b.anders{color:var(--gelb)}
-.regler .wert button{width:40px;height:40px;border-radius:10px;background:var(--karte2);font-size:20px;line-height:1}
-.regler input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:none;touch-action:pan-y}
-.regler input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--text) var(--p),#434853 var(--p))}
-.regler input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--text) var(--p),#434853 var(--p))}
-.regler input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9.5px;border-radius:50%;background:#fff;border:0}
-.regler input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0}
-.regler .std{min-height:32px;margin-top:4px;font-size:14px;color:var(--blau);font-weight:550}
-label.regler{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:15px;cursor:pointer}
+.regler .wert button{width:44px;height:44px;background:var(--karte2);box-shadow:inset 0 3px 0 #ffffff14,inset 0 -4px 0 #0000003d;clip-path:var(--ecke);font-size:20px;line-height:1}
+.regler input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:40px;margin:0;background:none;touch-action:pan-y}
+.regler input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,var(--schnee) var(--p),#3a4a66 var(--p))}
+.regler input[type=range]::-moz-range-track{height:6px;background:linear-gradient(90deg,var(--schnee) var(--p),#3a4a66 var(--p))}
+.regler input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:27px;margin-top:-10.5px;background:#fff;border:0;border-radius:0;box-shadow:inset 0 -5px 0 #b3c8e2;clip-path:var(--ecke)}
+.regler input[type=range]::-moz-range-thumb{width:24px;height:27px;background:#fff;border:0;border-radius:0;box-shadow:inset 0 -5px 0 #b3c8e2}
+.regler .std{min-height:40px;margin-top:2px;font-size:14px;color:var(--blau);font-weight:600}
+label.regler{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;font-size:15px;cursor:pointer}
 label.regler input{position:absolute;opacity:0;width:0}
-label.regler input:focus-visible+.schalter{outline:2px solid var(--blau);outline-offset:2px}
+label.regler input:focus-visible+.schalter{outline:3px solid var(--blau);outline-offset:-3px}
+.karte>label.regler{border-top:0;padding:0;font-size:16px;font-weight:600}
 label.einst{display:block;font-size:15px;font-weight:600;margin:18px 0 7px}
 .karte input[type=text],.karte input[type=url]{background:var(--bg)}
 .karte .knopf{margin-top:10px}
 
 /* ---- Leiste unten ---- */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;max-width:620px;margin:0 auto;padding:0 6px var(--unten);background:#16181c;border-top:1px solid var(--rand)}
-nav button{position:relative;flex:1;display:grid;justify-items:center;gap:3px;padding:10px 0 9px;font-size:11.5px;font-weight:600;color:#8d94a0}
-nav svg{width:25px!important;height:25px!important}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;max-width:620px;margin:0 auto;padding:0 6px var(--unten);background:#101828;box-shadow:0 -3px 0 #24324b}
+nav button{position:relative;flex:1;display:grid;justify-items:center;gap:4px;padding:13px 0 9px;font-size:12px;font-weight:600;color:#9babc3}
+nav svg{transition:transform .5s var(--feder)}
 nav button.aktiv{color:var(--text)}
-nav button.aktiv::before{content:"";position:absolute;top:-1px;width:26px;height:3px;background:var(--z)}
-nav .zahl{position:absolute;top:5px;left:calc(50% + 5px);display:none}
+nav button.aktiv svg{transform:translateY(-2px)}
+/* Laternenlicht in der Farbe des Zustands, wandert zum gewaehlten Bereich */
+nav .licht{position:absolute;left:6px;top:-3px;width:calc((100% - 12px)/5);height:12px;transform:translateX(calc(var(--i,0)*100%));transition:transform .55s var(--gleiten);pointer-events:none}
+nav .licht::before,nav .licht::after{content:"";position:absolute;left:50%;top:0;width:36px;height:3px;margin-left:-18px;background:var(--z)}
+nav .licht::after{top:3px;width:60px;height:9px;margin-left:-30px;opacity:.2;clip-path:polygon(12px 0,48px 0,48px 3px,54px 3px,54px 6px,60px 6px,60px 9px,0 9px,0 6px,6px 6px,6px 3px,12px 3px)}
+nav .zahl{position:absolute;top:7px;left:calc(50% + 5px);display:none}
 
 /* ---- Einblendungen ---- */
-.banner{position:fixed;left:12px;right:12px;top:calc(10px + var(--oben));z-index:9;max-width:596px;margin:0 auto;display:none;align-items:center;gap:12px;width:calc(100% - 24px);padding:15px 16px;border-radius:14px;background:var(--gelb);color:#241a02;font-size:17px;font-weight:700;text-align:left;box-shadow:0 10px 34px #000a;animation:rein .22s ease-out}
-#cmdHinweis{position:fixed;left:16px;right:16px;bottom:calc(82px + var(--unten));z-index:7;margin:0 auto;max-width:560px;width:fit-content;padding:11px 17px;border-radius:12px;background:var(--text);color:#15161a;font-size:15px;font-weight:600;box-shadow:0 8px 28px #0009;animation:rein .2s ease-out}
-@keyframes rein{from{opacity:0;transform:translateY(8px)}}
-dialog{width:min(calc(100% - 40px),400px);padding:22px;border:0;border-radius:20px;background:#23262d;color:var(--text)}
-dialog::backdrop{background:#000a}
-dialog h2{font-size:21px;font-weight:750;letter-spacing:-.015em}
-dialog p{margin:8px 0 20px;color:#c9cdd5;white-space:pre-line;overflow-wrap:anywhere}
-dialog .knopf:first-child{background:#363b45}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.banner{position:fixed;left:12px;right:12px;top:calc(10px + var(--oben));z-index:9;max-width:596px;margin:0 auto;display:none;align-items:center;gap:12px;width:calc(100% - 24px);min-height:58px;padding:13px 16px 17px;background:var(--gelb);color:#241a02;font-size:17px;font-weight:700;text-align:left;clip-path:var(--ecke);box-shadow:inset 0 3px 0 #ffffff80,inset 0 -5px 0 #00000026;animation:vonoben .65s var(--feder)}
+.banner svg{animation:laeuten .9s .25s ease-in-out;transform-origin:50% 0}
+@keyframes vonoben{from{transform:translateY(-130%)}}
+@keyframes laeuten{20%{transform:rotate(16deg)}45%{transform:rotate(-13deg)}70%{transform:rotate(8deg)}}
+#cmdHinweis{position:fixed;left:16px;right:16px;bottom:calc(88px + var(--unten));z-index:7;margin:0 auto;max-width:560px;width:fit-content;padding:11px 16px 14px;background:var(--taste);color:var(--tinte);font-size:15px;font-weight:600;clip-path:var(--ecke);box-shadow:inset 0 -3px 0 var(--taste2);animation:vonunten .5s var(--feder)}
+@keyframes vonunten{from{opacity:0;transform:translateY(24px)}}
+dialog{width:min(calc(100% - 36px),400px);padding:22px;border:0;border-radius:0;background:#1d2940;clip-path:var(--ecke);color:var(--text)}
+dialog[open]{animation:auftauchen .5s var(--feder)}
+dialog[open]::backdrop{animation:dunkeln .25s ease-out}
+@keyframes auftauchen{from{opacity:0;transform:translateY(20px) scale(.95)}}
+@keyframes dunkeln{from{opacity:0}}
+dialog::backdrop{background:#050a13c7}
+dialog p{margin:10px 0 20px;color:#cdd8e7;white-space:pre-line;overflow-wrap:anywhere}
+dialog .knopf:first-child{background:#33445f}
+@media(max-width:350px){.band b{font-size:20px}.held h1{font-size:30px}.werte b{font-size:20px}.pixel{font-size:50px}.kopfbox h1{font-size:25px;margin-top:7px}#motiv{right:2px}[data-z=aus] #motiv{opacity:.35}.seg button{padding:0 4px;font-size:13.5px}}
+.ruhig *,.ruhig *::before,.ruhig *::after,.ruhig ::backdrop{animation:none!important;transition:none!important}
+
+/* ---- Neue Funktionen ab v18 ---- */
+[hidden]{display:none!important}
+.weg .bild{flex:none;width:44px;height:44px;display:grid;place-items:center;background:#1c2940;box-shadow:inset 3px 3px 0 #0a111e,inset -3px -3px 0 #3a4c6b}
+.weg:not([hidden])~.karte.dach{margin-top:14px;padding-top:16px}
+.weg:not([hidden])~.karte.dach::before{display:none}
+.karte .liste{background:none;clip-path:none;margin:0 -16px}
+.karte .reihe+.reihe{border-top:1px solid var(--rand)}
+.klein{flex:none;min-height:44px;padding:0 13px 2px;background:var(--karte2);box-shadow:inset 0 3px 0 #ffffff14,inset 0 -4px 0 #0000003d;clip-path:var(--ecke);font-size:14px;font-weight:600}
+.karte .reiter button,.chips button{background:var(--karte2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:42px;padding:0 13px;clip-path:var(--ecke);color:var(--grau);font-size:14px;font-weight:600}
+.chips button.an{background:var(--taste);color:var(--tinte);box-shadow:inset 0 -3px 0 var(--taste2)}
+.uhrzeile{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;color:var(--grau);white-space:nowrap}
+.uhrzeile .knopf{flex:1;margin-top:0}
+input[type=time]{flex:1;width:100%;min-width:92px;min-height:52px;padding:0 10px;border:3px solid transparent;border-radius:0;background:var(--bg);clip-path:var(--ecke);color:var(--text);font-size:17px;font-weight:600;text-align:center;-webkit-appearance:none;appearance:none}
+input[type=time]::-webkit-date-and-time-value{text-align:center}
+input[type=time]:disabled{opacity:.5}
+.regler span small{display:block;margin-top:2px;font-size:14px;font-weight:400;color:var(--grau)}
+#pushArten label.regler:first-child{border-top:0}
+.karte>label.regler#barkZeile{border-top:1px solid var(--rand);padding:13px 0 0;font-size:15px;font-weight:400}
+#alarmMehr .regler{border:0;padding:6px 0 0}
+#alarmZahl{font-weight:700;color:var(--gelb)}
+.schritte{margin:12px 0 0;padding-left:22px;font-size:15px}.schritte li+li{margin-top:8px}
+.schreiben .en{background:var(--karte2);color:var(--text);box-shadow:inset 0 3px 0 #ffffff14,inset 0 -5px 0 #0000003d;font-size:15px;font-weight:700}
+.deutsch{display:flex;align-items:center;gap:8px;margin:6px 2px 0;font-size:14px;color:var(--grau)}
+.deutsch span{flex:1;overflow-wrap:anywhere;color:var(--text)}
+.deutsch .link{flex:none;min-height:40px;padding:0 4px;color:var(--blau);font-weight:600}
+[data-x]{cursor:pointer}
+.systemzeile{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;padding:9px 2px;font-size:14px;line-height:1.4;color:#c3cfe0;overflow-wrap:anywhere;content-visibility:auto;contain-intrinsic-size:auto 100px auto 40px}
+.systemzeile time{font-size:13px;color:var(--grau);font-variant-numeric:tabular-nums}
+.systemzeile .ueb{grid-column:2}
+.ueb{margin-top:8px;padding-top:7px;border-top:1px solid #ffffff2e;color:#fff;animation:auftauchen .4s var(--weich)}
+.ueb small{display:block;margin-top:2px;font-size:13px;color:#b9c8dc}
+#liveMehr{position:sticky;top:70px;z-index:4;width:fit-content;min-height:44px;margin:10px auto;padding:0 18px 3px;font-size:14px}
 </style>
 </head>
 <body data-s="home" data-z="warte">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-start" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.500 7v8.500a1 1 0 0 1-1 1H15v-6H9v6H4.500a1 1 0 0 1-1-1z"/></symbol>
-<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11.500H10L5.500 20v-3.500H4z"/></symbol>
-<symbol id="i-glocke" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 8 2.500 8h-17S6 15 6 9M10 20.500a2.300 2.300 0 0 0 4 0"/></symbol>
-<symbol id="i-statistik" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20V9.500"/></symbol>
-<symbol id="i-regler" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.700"/><circle cx="9" cy="17" r="2.700"/></symbol>
-<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.500"/></symbol>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15L19 12z" fill="currentColor"/></symbol>
-<symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
-<symbol id="i-esc" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
-<symbol id="i-neu" viewBox="0 0 24 24"><path d="M20 11.500a8 8 0 1 0-2.300 6M20 5v6.500h-6.500"/></symbol>
-<symbol id="i-puls" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
-<symbol id="i-weiter" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
-<symbol id="i-pfeil" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
-<symbol id="i-buch" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.500 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/></symbol>
-<symbol id="i-geschenk" viewBox="0 0 24 24"><path d="M4 11h16v9.500H4zM3 7h18v4H3zM12 7v13.500M12 7S11 3 8.500 3 6.500 7 12 7s6-4 3.500-4S12 7 12 7"/></symbol>
-<symbol id="i-stecker" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></symbol>
-<symbol id="i-brief" viewBox="0 0 24 24"><path d="M3.500 6h17v12.500h-17zM4 6.500l8 6.500 8-6.500"/></symbol>
-<symbol id="i-mond" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></symbol>
-<symbol id="i-stumm" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
-<symbol id="i-warnung" viewBox="0 0 24 24"><path d="M12 4 2.800 19.500h18.400zM12 10v4.500M12 17v.100"/></symbol>
-<symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></symbol>
-<symbol id="i-kamera" viewBox="0 0 24 24"><path d="M3.500 7.500H8L9.500 5h5L16 7.500h4.500v12h-17z"/><circle cx="12" cy="13" r="3.500"/></symbol>
-<symbol id="i-aus" viewBox="0 0 24 24"><path d="M12 3v8M6.500 6.500a8 8 0 1 0 11 0"/></symbol>
-<symbol id="i-senden" viewBox="0 0 24 24"><path d="M12 20V5M5.500 11 12 4.500l6.500 6.500"/></symbol>
+<symbol id="i-start" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 2h2v1h-2zM3 3h2v1h-2zM7 3h2v1h-2zM0 4h3v1h-3zM9 4h3v1h-3zM2 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM5 6h2v1h-2zM9 6h1v1h-1zM2 7h1v1h-1zM5 7h2v1h-2zM9 7h1v1h-1zM2 8h1v1h-1zM5 8h2v1h-2zM9 8h1v1h-1zM2 9h1v1h-1zM5 9h2v1h-2zM9 9h1v1h-1zM2 10h8v1h-8z"/><path d="M5 1h2v1h-2zM3 2h2v1h-2zM7 2h2v1h-2zM1 3h2v1h-2zM9 3h2v1h-2z" opacity=".5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M1 1h10v1h-10zM1 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h4v1h-4zM6 7h5v1h-5zM4 8h1v1h-1zM6 8h1v1h-1zM4 9h2v1h-2zM4 10h1v1h-1z"/><path d="M3 3h6v1h-6zM3 5h4v1h-4z" opacity=".5"/></symbol>
+<symbol id="i-glocke" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 0h2v1h-2zM4 1h4v1h-4zM3 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h10v1h-10zM5 10h2v1h-2z"/></symbol>
+<symbol id="i-statistik" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M9 2h2v1h-2zM9 3h2v1h-2zM5 4h2v1h-2zM9 4h2v1h-2zM5 5h2v1h-2zM9 5h2v1h-2zM5 6h2v1h-2zM9 6h2v1h-2zM1 7h2v1h-2zM5 7h2v1h-2zM9 7h2v1h-2zM1 8h2v1h-2zM5 8h2v1h-2zM9 8h2v1h-2zM1 9h2v1h-2zM5 9h2v1h-2zM9 9h2v1h-2zM0 11h12v1h-12z"/><path d="M9 1h2v1h-2zM5 3h2v1h-2zM1 6h2v1h-2z" opacity=".5"/></symbol>
+<symbol id="i-regler" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M2 2h2v1h-2zM0 3h2v1h-2zM4 3h8v1h-8zM2 4h2v1h-2zM7 7h2v1h-2zM0 8h7v1h-7zM9 8h3v1h-3zM7 9h2v1h-2z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M2 2h3v1h-3zM7 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM2 4h3v1h-3zM7 4h3v1h-3zM2 5h3v1h-3zM7 5h3v1h-3zM2 6h3v1h-3zM7 6h3v1h-3zM2 7h3v1h-3zM7 7h3v1h-3zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h3v1h-3zM7 9h3v1h-3z"/></symbol>
+<symbol id="i-play" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M3 2h2v1h-2zM3 3h4v1h-4zM3 4h6v1h-6zM3 5h8v1h-8zM3 6h8v1h-8zM3 7h6v1h-6zM3 8h4v1h-4zM3 9h2v1h-2z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M2 2h8v1h-8zM2 3h8v1h-8zM2 4h8v1h-8zM2 5h8v1h-8zM2 6h8v1h-8zM2 7h8v1h-8zM2 8h8v1h-8zM2 9h8v1h-8z"/></symbol>
+<symbol id="i-esc" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M3 1h1v1h-1zM2 2h2v1h-2zM1 3h8v1h-8zM2 4h2v1h-2zM9 4h1v1h-1zM3 5h1v1h-1zM10 5h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM9 8h1v1h-1zM3 9h6v1h-6z"/></symbol>
+<symbol id="i-neu" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M4 1h4v1h-4zM10 1h1v1h-1zM2 2h2v1h-2zM8 2h3v1h-3zM2 3h1v1h-1zM8 3h3v1h-3zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM2 9h2v1h-2zM8 9h2v1h-2zM4 10h4v1h-4z"/></symbol>
+<symbol id="i-puls" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 2h1v1h-1zM5 3h1v1h-1zM4 4h3v1h-3zM4 5h1v1h-1zM6 5h1v1h-1zM0 6h5v1h-5zM6 6h1v1h-1zM8 6h4v1h-4zM6 7h1v1h-1zM8 7h1v1h-1zM6 8h3v1h-3zM7 9h1v1h-1z"/></symbol>
+<symbol id="i-weiter" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M6 2h2v1h-2zM7 3h2v1h-2zM8 4h2v1h-2zM1 5h10v1h-10zM1 6h10v1h-10zM8 7h2v1h-2zM7 8h2v1h-2zM6 9h2v1h-2z"/></symbol>
+<symbol id="i-pfeil" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M3 2h2v1h-2zM4 3h2v1h-2zM5 4h2v1h-2zM6 5h2v1h-2zM6 6h2v1h-2zM5 7h2v1h-2zM4 8h2v1h-2zM3 9h2v1h-2z"/></symbol>
+<symbol id="i-buch" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M1 2h4v1h-4zM7 2h4v1h-4zM0 3h1v1h-1zM5 3h2v1h-2zM11 3h1v1h-1zM0 4h1v1h-1zM5 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM5 6h2v1h-2zM11 6h1v1h-1zM0 7h1v1h-1zM5 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM5 8h2v1h-2zM11 8h1v1h-1zM1 9h4v1h-4zM7 9h4v1h-4zM5 10h2v1h-2z"/><path d="M2 4h2v1h-2zM8 4h2v1h-2zM2 6h2v1h-2zM8 6h2v1h-2z" opacity=".5"/></symbol>
+<symbol id="i-geschenk" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M2 0h2v1h-2zM8 0h2v1h-2zM1 1h1v1h-1zM4 1h1v1h-1zM7 1h1v1h-1zM10 1h1v1h-1zM2 2h8v1h-8zM0 3h12v1h-12zM0 4h1v1h-1zM5 4h2v1h-2zM11 4h1v1h-1zM0 5h12v1h-12zM1 6h1v1h-1zM5 6h2v1h-2zM10 6h1v1h-1zM1 7h1v1h-1zM5 7h2v1h-2zM10 7h1v1h-1zM1 8h1v1h-1zM5 8h2v1h-2zM10 8h1v1h-1zM1 9h1v1h-1zM5 9h2v1h-2zM10 9h1v1h-1zM1 10h10v1h-10z"/></symbol>
+<symbol id="i-stecker" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M3 1h1v1h-1zM8 1h1v1h-1zM3 2h1v1h-1zM8 2h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM1 4h10v1h-10zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM3 8h6v1h-6zM5 9h2v1h-2zM5 10h2v1h-2z"/></symbol>
+<symbol id="i-brief" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M0 2h12v1h-12zM0 3h2v1h-2zM10 3h2v1h-2zM0 4h1v1h-1zM2 4h2v1h-2zM8 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM4 5h4v1h-4zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h12v1h-12z"/></symbol>
+<symbol id="i-mond" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M4 1h4v1h-4zM2 2h3v1h-3zM2 3h2v1h-2zM1 4h2v1h-2zM1 5h2v1h-2zM1 6h2v1h-2zM1 7h3v1h-3zM10 7h1v1h-1zM2 8h3v1h-3zM8 8h3v1h-3zM3 9h7v1h-7zM5 10h3v1h-3z"/><path d="M9 2h1v1h-1z" opacity=".5"/></symbol>
+<symbol id="i-stumm" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 2h1v1h-1zM4 3h2v1h-2zM0 4h4v1h-4zM5 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM5 5h1v1h-1zM8 5h2v1h-2zM0 6h1v1h-1zM5 6h1v1h-1zM8 6h2v1h-2zM0 7h4v1h-4zM5 7h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM4 8h2v1h-2zM5 9h1v1h-1z"/></symbol>
+<symbol id="i-warnung" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 1h2v1h-2zM4 2h1v1h-1zM7 2h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM8 4h1v1h-1zM3 5h1v1h-1zM5 5h2v1h-2zM8 5h1v1h-1zM2 6h1v1h-1zM5 6h2v1h-2zM9 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM1 8h1v1h-1zM5 8h2v1h-2zM10 8h1v1h-1zM1 9h10v1h-10z"/></symbol>
+<symbol id="i-person" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M4 1h4v1h-4zM3 2h1v1h-1zM8 2h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM4 5h4v1h-4zM2 7h8v1h-8zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM1 10h10v1h-10z"/></symbol>
+<symbol id="i-kamera" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M4 1h4v1h-4zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h4v1h-4zM11 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM4 7h4v1h-4zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h12v1h-12z"/></symbol>
+<symbol id="i-aus" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 1h2v1h-2zM2 2h1v1h-1zM5 2h2v1h-2zM9 2h1v1h-1zM1 3h2v1h-2zM5 3h2v1h-2zM9 3h2v1h-2zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h2v1h-2zM9 9h2v1h-2zM3 10h6v1h-6z"/></symbol>
+<symbol id="i-senden" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 1h2v1h-2zM4 2h4v1h-4zM3 3h6v1h-6zM2 4h2v1h-2zM5 4h2v1h-2zM8 4h2v1h-2zM1 5h2v1h-2zM5 5h2v1h-2zM9 5h2v1h-2zM5 6h2v1h-2zM5 7h2v1h-2zM5 8h2v1h-2zM5 9h2v1h-2zM5 10h2v1h-2z"/></symbol>
+<symbol id="i-flocke" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 0h2v1h-2zM3 1h1v1h-1zM5 1h2v1h-2zM8 1h1v1h-1zM4 2h4v1h-4zM1 3h1v1h-1zM5 3h2v1h-2zM10 3h1v1h-1zM2 4h1v1h-1zM5 4h2v1h-2zM9 4h1v1h-1zM0 5h12v1h-12zM0 6h12v1h-12zM2 7h1v1h-1zM5 7h2v1h-2zM9 7h1v1h-1zM1 8h1v1h-1zM5 8h2v1h-2zM10 8h1v1h-1zM4 9h4v1h-4zM3 10h1v1h-1zM5 10h2v1h-2zM8 10h1v1h-1zM5 11h2v1h-2z"/></symbol>
+<symbol id="i-uhr" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M4 1h4v1h-4zM2 2h2v1h-2zM8 2h2v1h-2zM2 3h1v1h-1zM5 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM5 6h3v1h-3zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM2 9h2v1h-2zM8 9h2v1h-2zM4 10h4v1h-4z"/></symbol>
 </defs></svg>
 
 <button class="banner" id="banner"><svg class="i"><use id="bannerBild" href="#i-buch"/></svg><span id="bannerText"></span></button>
@@ -273,7 +398,11 @@ dialog .knopf:first-child{background:#363b45}
 <dialog id="dlg" aria-labelledby="dlgTitel"><h2 id="dlgTitel"></h2><p id="dlgText"></p><div class="zwei"><button class="knopf" id="dlgNein">Abbrechen</button><button class="knopf haupt" id="dlgJa"></button></div></dialog>
 
 <header>
-  <div class="zeile1"><h1 id="seitenTitel">MC Bot</h1><div class="pill"><span class="dot"></span><span id="statusText">Lädt …</span></div></div>
+  <div class="kopfbox" id="kopfBox">
+    <canvas id="kopfBild" aria-hidden="true"></canvas><canvas id="motiv" aria-hidden="true"></canvas><canvas id="kopfSchnee" aria-hidden="true"></canvas>
+    <div class="pill"><span class="dot"></span><span id="statusText">Lädt …</span></div>
+    <h1 id="seitenTitel" class="schneeschrift">MC Bot</h1>
+  </div>
   <div class="seg" id="segs"></div>
 </header>
 
@@ -281,22 +410,23 @@ dialog .knopf:first-child{background:#363b45}
   <!-- ===== Start ===== -->
   <section class="seite aktiv" id="s-home">
     <div class="held">
-      <canvas id="szene" width="140" height="74" aria-hidden="true"></canvas>
+      <div class="szenebox" id="szeneBox" aria-hidden="true"><canvas id="szene"></canvas><canvas class="polar"></canvas><canvas class="polar"></canvas><canvas id="szeneVorn"></canvas><canvas id="szeneAlt"></canvas><canvas class="lampe a"></canvas><canvas class="lampe b"></canvas><canvas class="lampe c"></canvas><canvas id="diamant"></canvas><canvas id="nummer"></canvas><canvas id="schnee"></canvas></div>
       <div class="marke"><span>MC Bot</span><span id="statZeit"></span></div>
-      <h1 id="heldStatus">Lädt …</h1>
+      <h1 id="heldStatus" class="schneeschrift">Lädt …</h1>
       <p id="heldUnter"></p>
     </div>
     <div class="band">
-      <div><b id="kNachr">–</b><span>Nachrichten</span></div>
-      <div><b id="kLobby">–</b><span>Lobbys</span></div>
-      <div><b id="kBuch">–</b><span>Bücher</span></div>
-      <div><b id="kLauf">–</b><span>Laufzeit</span></div>
+      <div><b id="kNachr">–</b><span class="was">Nachrichten</span></div>
+      <div><b id="kLobby">–</b><span class="was">Lobbys</span></div>
+      <div><b id="kBuch">–</b><span class="was">Bücher</span></div>
+      <div><b id="kLauf">–</b><span class="was">Laufzeit</span></div>
     </div>
     <div class="innen">
       <div class="offen" id="buchKarte" style="display:none">
         <h2><svg class="i"><use href="#i-buch"/></svg>Ein Buch ist offen</h2>
         <p id="buchText"></p>
         <button class="knopf" id="buchJa">YES</button>
+        <div class="deckel" aria-hidden="true"><svg><use href="#i-buch"/></svg></div>
       </div>
 
       <div class="steuer">
@@ -313,7 +443,12 @@ dialog .knopf:first-child{background:#363b45}
         </div>
       </div>
 
-      <div class="karte">
+      <div class="karte dach weg" id="wegKarte" hidden>
+        <h2>Während du weg warst <small id="wegSeit"></small></h2>
+        <div class="liste" id="wegListe"></div>
+        <button class="knopf" id="wegZu" style="margin-top:12px">Gesehen</button>
+      </div>
+      <div class="karte dach">
         <h2>Lobby <small id="modOrt"></small></h2>
         <div class="zwei">
           <button class="knopf" id="btnLobby">Nächste<svg class="i"><use href="#i-weiter"/></svg></button>
@@ -338,6 +473,14 @@ dialog .knopf:first-child{background:#363b45}
       </div>
       <button id="btnAbbrechen" class="knopf" style="display:none;margin-top:10px;background:var(--gelb);color:#241a02">Herunterfahren abbrechen</button>
 
+      <h2 class="titel">Timer</h2>
+      <div class="karte" style="margin-top:0">
+        <div class="liste" id="timerListe" hidden style="margin-bottom:14px"></div>
+        <div class="seg" id="timerArt"><button type="button" data-a="bot" class="an">Bot pausieren</button><button type="button" data-a="pc">PC ausschalten</button></div>
+        <div class="reiter" id="timerWahl"><button type="button" data-m="15">15 Min.</button><button type="button" data-m="30">30 Min.</button><button type="button" data-m="45">45 Min.</button><button type="button" data-m="60">1 Std.</button><button type="button" data-m="120">2 Std.</button><button type="button" data-m="180">3 Std.</button></div>
+        <div class="uhrzeile"><label for="timerZeit">oder um</label><input type="time" id="timerZeit"><button class="knopf" id="timerStellen">Stellen</button></div>
+        <p class="hinweis" id="timerHinweis"></p>
+      </div>
       <h2 class="titel">Zuletzt <button class="link" id="ganzesLog">Ganzes Log</button></h2>
       <div id="kurzLog"></div>
     </div>
@@ -359,6 +502,19 @@ dialog .knopf:first-child{background:#363b45}
     <div id="chatListe" style="margin-top:18px"></div>
   </section>
 
+  <!-- ===== Ganzer Chat ===== -->
+  <section class="seite" id="s-live">
+    <form id="liveForm" class="schreiben">
+      <input type="text" id="liveText" maxlength="100" placeholder="Nachricht oder /befehl" autocomplete="off" enterkeyhint="send" aria-label="Nachricht">
+      <button type="button" id="liveEnglisch" class="en" aria-label="Auf Englisch übersetzen">EN</button>
+      <button type="submit" aria-label="Senden"><svg class="i"><use href="#i-senden"/></svg></button>
+    </form>
+    <div class="deutsch" id="liveDeutsch" hidden>Dein Text: <span></span> <button class="link" id="liveZurueck">Zurück</button></div>
+    <div class="reiter" id="liveKanal"><button data-k="alle" class="an">Alle</button><button data-k="party">Party</button><button data-k="gilde">Gilde</button><button data-k="privat">Privat</button><button data-k="system">Server</button></div>
+    <p class="hinweis" style="margin:12px 2px">Tipp auf eine Nachricht, um sie zu übersetzen.</p>
+    <button class="knopf" id="liveMehr" hidden></button>
+    <div id="liveListe"></div>
+  </section>
   <!-- ===== Mein Name ===== -->
   <section class="seite" id="s-name">
     <p class="leer" style="margin:4px 2px 16px">Alles, wo <b id="nameTitel" style="color:var(--text)">Fore11e</b> vorkommt.</p>
@@ -367,16 +523,16 @@ dialog .knopf:first-child{background:#363b45}
 
   <!-- ===== Meldungen ===== -->
   <section class="seite" id="s-buch">
-    <div class="reiter" id="hinweisFilter" style="margin-top:0"><button data-f="" class="an">Alle</button><button data-f="geschenk">Geschenke</button><button data-f="buch">Bücher</button><button data-f="erwaehnt">Erwähnt</button><button data-f="mute">Mute</button><button data-f="verbindung">Verbindung</button><button data-f="einladung">Einladungen</button><button data-f="chat">Nicht angekommen</button><button data-f="afk">AFK</button></div>
+    <div class="reiter" id="hinweisFilter" style="margin-top:0"><button data-f="" class="an">Alle</button><button data-f="geschenk">Geschenke</button><button data-f="buch">Bücher</button><button data-f="erwaehnt">Erwähnt</button><button data-f="mute">Mute</button><button data-f="verbindung">Verbindung</button><button data-f="einladung">Einladungen</button><button data-f="chat">Nicht angekommen</button><button data-f="afk">AFK</button><button data-f="alarm">Viel los</button><button data-f="timer">Timer</button></div>
     <p class="hinweis" id="hinweisAnzahl" style="margin:14px 2px 10px"></p>
     <div id="hinweisListe"></div>
   </section>
 
   <!-- ===== BedWars ===== -->
   <section class="seite" id="s-bw">
-    <div class="karte" style="margin-top:4px">
+    <div class="karte dach">
       <h2>Spieler in BedWars <small id="bwStand"></small></h2>
-      <div id="bwJetzt">–</div>
+      <div id="bwJetzt"><b class="pixel schneeschrift" id="bwZahl">–</b></div>
       <div class="unter" id="bwUnter">Lädt …</div>
       <div class="warnung" id="bwWarnung" style="display:none"></div>
       <button class="knopf" id="btnZaehlen" style="margin-top:14px"><svg class="i"><use href="#i-neu"/></svg><span id="btnZaehlenText">Jetzt zählen</span></button>
@@ -407,7 +563,7 @@ dialog .knopf:first-child{background:#363b45}
 
   <!-- ===== Bot-Aktivitaet ===== -->
   <section class="seite" id="s-akt">
-    <div class="karte diagramm" style="margin-top:4px">
+    <div class="karte diagramm dach">
       <h2>Aktivität</h2>
       <div class="seg" id="zeitraum" style="margin-bottom:14px"><button data-h="12" class="an">12 Std.</button><button data-h="24">24 Std.</button><button data-h="168">7 Tage</button></div>
       <div id="chartAktiv"></div>
@@ -433,9 +589,38 @@ dialog .knopf:first-child{background:#363b45}
     <button class="knopf" id="reglerReset" style="margin-top:16px;color:var(--gelb)">Alles auf Standard zurücksetzen</button>
   </section>
 
+  <!-- ===== Mitteilungen ===== -->
+  <section class="seite" id="s-push">
+    <div class="karte dach">
+      <h2>Mitteilungen dieser App</h2>
+      <p class="leer" id="pushText">Lädt …</p>
+      <button class="knopf haupt" id="pushAnBtn" hidden style="margin-top:12px">Mitteilungen erlauben</button>
+      <div class="zwei" style="margin-top:12px"><button class="knopf" id="pushTest" hidden>Test schicken</button><button class="knopf" id="pushAusBtn" hidden>Ausschalten</button></div>
+      <p class="hinweis" id="pushHinweis" role="status"></p>
+    </div>
+    <p class="leer" id="pushFehlt" hidden style="margin:16px 2px">Ruhezeit und Auswahl erscheinen hier, sobald Minecraft einmal mit Mod 1.4 gestartet ist.</p>
+    <div id="pushRest" hidden>
+      <div class="karte"><h2>Was soll ankommen?</h2><div id="pushArten"></div>
+        <label class="regler" id="barkZeile"><span>Wichtiges auch über Bark<small>Bücher, Geschenke, Chat-Bann und Abbrüche, mit lautem Ton</small></span><input type="checkbox" role="switch" id="barkAn"><span class="schalter"></span></label>
+      </div>
+      <div class="karte"><h2>Ruhezeit</h2>
+        <label class="regler"><span>Nachts nur Wichtiges<small>Gilt auch für Bark</small></span><input type="checkbox" role="switch" id="ruheAn"><span class="schalter"></span></label>
+        <div id="ruheMehr" hidden>
+          <div class="uhrzeile"><label for="ruheVon">von</label><input type="time" id="ruheVon"><label for="ruheBis">bis</label><input type="time" id="ruheBis"></div>
+          <p class="leer" style="margin:16px 2px 8px">Das darf trotzdem durch:</p>
+          <div class="chips" id="ruheArten"></div>
+        </div>
+      </div>
+      <div class="karte"><h2>Viel los in BedWars</h2>
+        <label class="regler"><span>Bescheid sagen ab <b id="alarmZahl"></b></span><input type="checkbox" role="switch" id="alarmAn"><span class="schalter"></span></label>
+        <div id="alarmMehr" hidden><div class="regler"><input type="range" id="alarmRegler" min="500" max="30000" step="500" aria-label="Alarm ab so vielen Spielern"></div></div>
+        <p class="hinweis">Klappt nur, während der Bot in einer Lobby zählt.</p>
+      </div>
+    </div>
+  </section>
   <!-- ===== App ===== -->
   <section class="seite" id="s-app">
-    <div class="karte" style="margin-top:4px">
+    <div class="karte dach">
       <h2>Verbindung</h2>
       <p class="leer" id="einstInfo"></p>
       <label class="einst" for="eFb">Firebase-Link</label>
@@ -449,8 +634,23 @@ dialog .knopf:first-child{background:#363b45}
       <button class="knopf haupt" id="eSpeichern" style="margin-top:18px">Speichern</button>
     </div>
     <div class="karte">
+      <h2>Übersetzer</h2>
+      <p class="leer" id="deeplText">Zum Übersetzen im Chat brauchst du einen kostenlosen Schlüssel von DeepL.</p>
+      <ol class="schritte" id="deeplSchritte">
+        <li>Auf deepl.com/pro-api den Tarif „API Free“ holen.</li>
+        <li>Den Schlüssel am PC in die Datei <b>config\mcbot.json</b> eintragen, hinter „deeplSchluessel“, zwischen die Anführungszeichen.</li>
+        <li>Hier auf der Startseite „Neustart“ tippen.</li>
+      </ol>
+      <p class="hinweis">Nur Zeilen, die du antippst, gehen an DeepL. Der Schlüssel bleibt auf deinem PC.</p>
+    </div>
+    <div class="karte">
+      <h2>Schnee</h2>
+      <label class="regler"><span>Schnee und Animationen</span><input type="checkbox" role="switch" id="eWinter"><span class="schalter"></span></label>
+      <p class="leer" id="eWinterText" style="margin-top:6px"></p>
+    </div>
+    <div class="karte">
       <h2>Alarm und Speicher</h2>
-      <p class="leer">Ist die App geschlossen, kommen Benachrichtigungen über Bark. Der Verlauf bleibt bis zu 7 Tage auf diesem Handy.</p>
+      <p class="leer">Was bei geschlossener App ankommt, stellst du unter „Mitteilungen“ ein. Der Verlauf bleibt bis zu 7 Tage auf diesem Handy.</p>
       <button class="knopf" id="eTon">Alarm-Ton testen</button>
       <button class="knopf" id="eLoeschen" style="color:var(--rot)">Verlauf löschen</button>
     </div>
@@ -458,6 +658,7 @@ dialog .knopf:first-child{background:#363b45}
 </main>
 
 <nav id="nav" aria-label="Bereiche">
+  <span class="licht" aria-hidden="true"></span>
   <button data-s="home"><svg class="i"><use href="#i-start"/></svg>Start</button>
   <button data-s="chat"><svg class="i"><use href="#i-chat"/></svg>Chat<i class="zahl" id="bChat"></i></button>
   <button data-s="buch"><svg class="i"><use href="#i-glocke"/></svg>Meldungen<i class="zahl" id="bBuch"></i></button>
@@ -533,6 +734,7 @@ function fbVerbinden() {
   fbQuellen.status = st;
   // Log, Chat, Meldungen (Buecher): nur Neues seit dem letzten bekannten Eintrag
   for (const pfad of Object.keys(FB_PFADE)) {
+    if (pfad === 'log' && liveQ) continue;   // siehe liveStart
     const k = FB_PFADE[pfad];
     const ab = Math.max((daten.maxT && daten.maxT[k]) || 0, Date.now() - MAX_ALTER * 1000) + 1;
     const q = new EventSource(`${basis}${pfad}.json?orderBy=%22t%22&startAt=${ab}`);
@@ -631,8 +833,10 @@ function logZeilen() {
 
 // ===================== Anzeige =====================
 const $ = id => document.getElementById(id);
-const zeit = (t, mitTag) => new Date(t * 1000).toLocaleString('de-DE', mitTag ? { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-const uhr = t => new Date(t * 1000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+// Formate einmal anlegen, sonst kostet jede Zeile einer langen Liste extra
+const F2 = '2-digit', FORMAT = [{ hour: F2, minute: F2, second: F2 }, { day: F2, month: F2, hour: F2, minute: F2 }, { hour: F2, minute: F2 }].map(o => new Intl.DateTimeFormat('de-DE', o));
+const zeit = (t, mitTag) => FORMAT[mitTag ? 1 : 0].format(t * 1000);
+const uhr = t => FORMAT[2].format(t * 1000);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const bild = name => `<svg class="i"><use href="#i-${name}"/></svg>`;
 function hervorheben(text, wort) {
@@ -663,67 +867,15 @@ function pixelPunkte(text) {   // [[x,y], ...] und Breite
   }
   return { p, breite: x0 - 1 };
 }
-function pixelZahl(n) {
-  const text = Math.round(n).toLocaleString('de-DE'), { p, breite } = pixelPunkte(text);
-  return `<svg class="pixel" viewBox="0 0 ${breite} 7" shape-rendering="crispEdges" role="img" aria-label="${text}">${p.map(([x, y]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`).join('')}</svg>`;
-}
-
-// --- Die Insel im Startbild (140 x 74 Pixel, dreifach vergroessert) ---
-let szeneStand = '';
-function szene(nr) {
-  if (szeneStand === String(nr)) return;
-  szeneStand = String(nr);
-  const c = $('szene').getContext('2d');
-  const p = (x, y, f, w = 1, h = 1) => { c.fillStyle = f; c.fillRect(x, y, w, h); };
-  const zufall = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
-  c.clearRect(0, 0, 140, 74);
-  for (let i = 0; i < 46; i++) p(Math.floor(zufall(i, 1) * 140), Math.floor(zufall(i, 2) * 34), `rgba(255,255,255,${(0.15 + zufall(i, 3) * 0.5).toFixed(2)})`);
-  const insel = (mx, oben, breite, tiefe, f) => {
-    for (let y = 0; y < tiefe; y++) {
-      const halb = y < 3 ? breite / 2 : breite / 2 * (1 - Math.pow((y - 2) / tiefe, 1.35)) + zufall(y, mx) * 2 - 1;
-      for (let x = Math.round(-halb); x < Math.round(halb); x++) {
-        const z = zufall(x + mx, y), schatten = x > breite * 0.2 ? 1 : 0;
-        const art = y === 0 ? 0 : y === 1 || (y === 2 && z > 0.45) ? 1 : y < tiefe * 0.42 + z * 3 ? 2 : 3;
-        const paar = f[art];
-        p(mx + x, oben + y, paar[Math.min(paar.length - 1, schatten + (z > 0.72 ? 1 : 0))]);
-      }
-    }
-  };
-  // ferne Inseln, blasser
-  const fern = [['#6f9c8f'], ['#5d8a80'], ['#566f78', '#4f6670'], ['#4c5f6d', '#465866']];
-  insel(33, 37, 17, 9, fern);
-  insel(63, 28, 11, 6, fern);
-  // Bruecke aus Wolle in den Teamfarben
-  ['#e05a4f', '#e05a4f', '#f0c04a', '#f0c04a', '#5aa9e6', '#5aa9e6', '#e6e8ea', '#e6e8ea'].forEach((f, i) => { const x = 42 + i * 4; p(x, 47, f, 4, 3); p(x, 49, '#0003', 4, 1); p(x + 3, 47, '#0002', 1, 3); });
-  const nah = [['#7ed067', '#67b854', '#5aa84a'], ['#559c46', '#478a3b', '#3d7a33'], ['#8f6545', '#7a5438', '#66452d'], ['#8a8f98', '#72777f', '#5d6169']];
-  insel(22, 47, 40, 21, nah);
-  insel(105, 46, 62, 30, nah);
-  // Bett: Holz, Decke, Kissen
-  p(96, 44, '#6b4a2c', 2, 2); p(112, 44, '#54381f', 2, 2);
-  p(96, 42, '#a77a4a', 18, 2); p(112, 42, '#8a6239', 2, 2);
-  p(96, 38, '#f4f5f7', 5, 4); p(96, 41, '#cdd2da', 5, 1);
-  p(101, 38, '#d8443a', 13, 4); p(101, 38, '#ee6257', 13, 1); p(101, 41, '#a92e27', 13, 1); p(112, 39, '#a92e27', 2, 3);
-  // Baum rechts
-  p(127, 33, '#6b4a2c', 3, 13); p(129, 33, '#4f3520', 1, 13);
-  p(121, 25, '#3f8a3c', 15, 9); p(123, 22, '#4fa049', 11, 4); p(121, 32, '#2f6e30', 15, 2); p(132, 25, '#2f6e30', 4, 8); p(124, 23, '#6cc05f', 6, 2);
-  for (let i = 0; i < 14; i++) p(121 + Math.floor(zufall(i, 9) * 14), 23 + Math.floor(zufall(i, 8) * 10), '#35793a');
-  // Diamant-Generator
-  p(80, 44, '#3a3f49', 7, 2); p(80, 44, '#596070', 7, 1);
-  p(82, 36, '#9ff0ec', 3, 1); p(81, 37, '#62dcd6', 5, 2); p(82, 39, '#3cb8b4', 3, 1); p(83, 40, '#2c9a98', 1, 1); p(82, 37, '#d8fffb', 1, 1);
-  // Lobby-Nummer schwebt ueber dem Bett
-  if (nr > 0) {
-    const { p: punkte, breite } = pixelPunkte(String(nr)), x0 = 105 - breite;
-    for (const [x, y] of punkte) p(x0 + x * 2 + 1, 15 + y * 2 + 1, '#0008', 2, 2);
-    for (const [x, y] of punkte) p(x0 + x * 2, 15 + y * 2, '#ffffff', 2, 2);
-  }
-}
 
 // --- Zustand ---
 let heldRest = '';
 function setStatus(text, farbe) {
   document.body.dataset.z = { 'var(--gruen)': 'an', 'var(--gelb)': 'pause', 'var(--rot)': 'aus' }[farbe] || 'warte';
   const [haupt, ...rest] = text.split(' · ');
-  $('statusText').textContent = text; $('heldStatus').textContent = haupt; heldRest = rest.join(' · ');
+  $('statusText').textContent = text.length > 34 ? haupt : text; heldRest = rest.join(' · ');
+  if ($('heldStatus').textContent !== haupt) { $('heldStatus').textContent = haupt; schneeDrauf($('heldStatus'), haupt); }
+  document.body.style.setProperty('--kante', kante(document.body.dataset.z)); document.body.style.setProperty('--decke', kante(document.body.dataset.z, true));
 }
 const gross = s => String(s || '').toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase());
 
@@ -739,11 +891,13 @@ function chatHtml(z) {
   const m = z.ich ? null : z.text.match(CHATZEILE);
   const ich = z.ich || (m && (m[1] === 'To' || (m[1] !== 'From' && m[3].toLowerCase() === einst.name.toLowerCase())));
   const von = m ? `<b>${m[1] === 'To' ? 'an ' : ''}${esc(m[3])}</b>${m[1] && m[1] !== 'To' ? `<span>${KANAL[m[1]]}</span>` : ''}` : z.ich ? '<span>vom Handy</span>' : '';
-  return `<div class="blase${ich ? ' ich' : ''}"><div class="von">${von}<time>${uhr(z.t)}</time></div>${hervorheben(m ? m[4] : z.text, ich ? '' : einst.name)}</div>`;
+  const inhalt = m ? m[4] : z.text, id = 'c' + z.t + inhalt.slice(0, 40);
+  return `<div class="blase${ich ? ' ich' : ''}" data-id="${esc(id)}" data-x="${esc(inhalt)}"><div class="von">${von}<time>${uhr(z.t)}</time></div>${hervorheben(inhalt, ich ? '' : einst.name)}${uebHtml(id)}</div>`;
 }
 const ARTEN = {
   mute: ['Mute erkannt', 'stumm', 'var(--rot)'], chat: ['Nicht angekommen', 'warnung', 'var(--gelb)'], buch: ['Buch', 'buch', 'var(--gelb)'], erwaehnt: ['Erwähnt', 'person', 'var(--blau)'],
   geschenk: ['Geschenk', 'geschenk', 'var(--gruen)'], verbindung: ['Verbindung getrennt', 'stecker', 'var(--rot)'], einladung: ['Einladung', 'brief', 'var(--blau)'], afk: ['AFK-Raum', 'mond', 'var(--grau)'],
+  alarm: ['Viel los in BedWars', 'statistik', 'var(--blau)'], timer: ['Timer', 'uhr', 'var(--gelb)'],
 };
 function meldungHtml(h) {
   const [name, symbol, farbe] = ARTEN[h.art] || ['Hinweis', 'glocke', 'var(--text)'];
@@ -787,7 +941,6 @@ function zeichneAlles() {
 
   // --- Startbild und Hauptknopf ---
   const nr = live && fbStatus.feld > 0 ? fbStatus.feld : 0;
-  szene(nr);
   const ort = live ? (fbStatus.mod ? (fbStatus.welt && !fbStatus.hypixel ? 'Nicht auf Hypixel' : gross(fbStatus.ort)) : '') : '';
   $('heldUnter').textContent = [heldRest, ort, nr ? 'Lobby ' + nr : ''].filter(Boolean).join(' · ');
   $('btnWeiter').style.display = live && fbStatus.laeuft ? 'none' : '';
@@ -796,20 +949,20 @@ function zeichneAlles() {
   // --- Zahlen von heute ---
   const mitternacht = new Date(); mitternacht.setHours(0, 0, 0, 0);
   const heute = zeilen.filter(z => z.t >= mitternacht.getTime() / 1000);
-  $('kNachr').textContent = heute.filter(istNachricht).length;
-  $('kLobby').textContent = heute.filter(istWechsel).length;
-  $('kBuch').textContent = daten.haupt.filter(m => /Buch/i.test(m.message) && m.time >= mitternacht.getTime() / 1000).length;
+  rolle($('kNachr'), heute.filter(istNachricht).length);
+  rolle($('kLobby'), heute.filter(istWechsel).length);
+  rolle($('kBuch'), daten.haupt.filter(m => /Buch/i.test(m.message) && m.time >= mitternacht.getTime() / 1000).length);
   const stats = daten.log.filter(m => m.title === 'Bot-Statistik');
   const st = stats[stats.length - 1];
   if (st) {
     const lz = st.message.match(/Laufzeit:\s*(\d+)h\s*(\d+)min/);
-    $('kLauf').textContent = lz ? `${lz[1]}:${lz[2].padStart(2, '0')} h` : '–';
+    rolle($('kLauf'), lz ? `${lz[1]}:${lz[2].padStart(2, '0')} h` : '–');
     $('statZeit').textContent = 'Stand ' + zeit(st.time, true);
     $('botZustand').textContent = st.message.split('\n')[0];
   }
   if (fbAn() && fbStatus && fbStatus.t) {
     const m = fbStatus.laufzeitMin || 0;
-    $('kLauf').textContent = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h`;
+    rolle($('kLauf'), `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} h`);
     $('statZeit').textContent = live ? 'live, ' + zeit(fbStatus.t / 1000) : '';
     $('botZustand').textContent = `Seit ${fbStatus.seit}: ${fbStatus.nachrichten} Nachrichten, ${fbStatus.lobbys} Lobby-Wechsel, ${fbStatus.pausen} Pausen.` + (fbStatus.mod ? ` Mod ${fbStatus.mod}.` : '');
   }
@@ -826,14 +979,14 @@ function zeichneAlles() {
   }
   const stunde = i => new Date((start + i * stufe) * 1000);
   const labels = nachr.map((_, i) => h <= 24 ? String(stunde(i).getHours()).padStart(2, '0') : (stunde(i).getHours() < 6 ? stunde(i).toLocaleDateString('de-DE', { weekday: 'short' }) : ''));
-  $('chartAktiv').innerHTML = balken(labels, [nachr, lob], ['var(--reihe1)', 'var(--reihe2)'], false,
-    nachr.map((v, i) => `${h <= 24 ? stunde(i).getHours() + ' Uhr' : stunde(i).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit' })}: ${v} Nachrichten, ${lob[i]} Lobby-Wechsel`), 'Nachrichten und Lobby-Wechsel im Verlauf');
+  setzHtml($('chartAktiv'), balken(labels, [nachr, lob], ['var(--reihe1)', 'var(--reihe2)'], false,
+    nachr.map((v, i) => `${h <= 24 ? stunde(i).getHours() + ' Uhr' : stunde(i).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit' })}: ${v} Nachrichten, ${lob[i]} Lobby-Wechsel`), 'Nachrichten und Lobby-Wechsel im Verlauf'));
 
   // --- Diagramm Lobbys ---
   const besucht = zeilen.map(z => z.text.match(/^Feldwechsel: (?:Feld|Lobby) (\d+)/)).filter(Boolean).map(m => +m[1]).filter(n => n >= 1 && n <= 40);
   const felder = new Array(Math.max(8, ...besucht)).fill(0);
   for (const n of besucht) felder[n - 1]++;
-  $('chartFelder').innerHTML = felder.some(x => x) ? balken(felder.map((_, i) => String(i + 1)), [felder], ['var(--reihe2)'], true, felder.map((v, i) => `Lobby ${i + 1}: ${v}-mal`), 'Besuche je Lobby') : '<p class="leer">Noch keine Lobby-Wechsel.</p>';
+  setzHtml($('chartFelder'), felder.some(x => x) ? balken(felder.map((_, i) => String(i + 1)), [felder], ['var(--reihe2)'], true, felder.map((v, i) => `Lobby ${i + 1}: ${v}-mal`), 'Besuche je Lobby') : '<p class="leer">Noch keine Lobby-Wechsel.</p>');
 
   // --- PC-Status aus dem Log ---
   for (const z of zeilen) {
@@ -849,8 +1002,12 @@ function zeichneAlles() {
   bwAntwort(zeilen);
   if (aktuelleSeite === 'bw') { if ((modLive() || { feld: 0 }).feld !== bwHier) bwZeichnen(); else bwZaehlStand(); }
 
+  if (aktuelleSeite === 'home') { wegZeichnen(); timerZeichnen(); }
+  if (aktuelleSeite === 'live') { livePruefen(); liveZeichnen(); }
+  const dl = modLive(); if (dl && 'deepl' in dl) { $('deeplSchritte').hidden = dl.deepl; $('deeplText').textContent = dl.deepl ? 'Eingerichtet. Tipp im Chat auf eine Nachricht, um sie zu übersetzen.' : 'Zum Übersetzen im Chat brauchst du einen kostenlosen Schlüssel von DeepL.'; }
+
   // --- Log ---
-  $('kurzLog').innerHTML = zeilen.slice(-5).reverse().map(z => zeileHtml(z)).join('') || '<p class="leer">Noch keine Einträge. Läuft der Bot?</p>';
+  setzHtml($('kurzLog'), zeilen.slice(-5).reverse().map(z => zeileHtml(z)).join('') || '<p class="leer">Noch keine Einträge. Läuft der Bot?</p>');
   const suche = $('logSuche').value.trim();
   let gefiltert = zeilen;
   if (logFilter === 'Statistik') gefiltert = gefiltert.filter(z => z.stat);
@@ -859,25 +1016,25 @@ function zeichneAlles() {
   else if (logFilter) gefiltert = gefiltert.filter(z => z.text.includes(logFilter));
   if (suche) gefiltert = gefiltert.filter(z => z.text.toLowerCase().includes(suche.toLowerCase()));
   $('logAnzahl').textContent = gefiltert.length.toLocaleString('de-DE') + (gefiltert.length === 1 ? ' Eintrag' : ' Einträge') + (gefiltert.length > 400 ? ', die neuesten 400' : '');
-  if (aktuelleSeite === 'log') $('logListe').innerHTML = mitTagen(gefiltert.slice(-400).reverse(), z => zeileHtml(z, suche, true)) || '<p class="leer">Nichts gefunden.</p>';
+  if (aktuelleSeite === 'log') setzHtml($('logListe'), mitTagen(gefiltert.slice(-400).reverse(), z => zeileHtml(z, suche, true)) || '<p class="leer allein">Nichts gefunden.</p>');
 
   // --- Mein Name (Log + Chat) ---
   $('nameTitel').textContent = einst.name;
   const nameRe = einst.name.toLowerCase();
   const chatDaten = daten.chat.flatMap(m => m.message.split('\n').filter(Boolean).map(text => ({ t: m.time, text })));
   const nameZeilen = zeilen.filter(z => !istNachricht(z) && !/^Chat \(an Handy\)/.test(z.text) && z.text.toLowerCase().includes(nameRe)).concat(chatDaten).sort((a, b) => a.t - b.t);
-  if (aktuelleSeite === 'name') $('nameListe').innerHTML = mitTagen(nameZeilen.slice(-400).reverse(), chatHtml) || '<p class="leer">Noch nichts mit deinem Namen.</p>';
+  if (aktuelleSeite === 'name') setzHtml($('nameListe'), mitTagen(nameZeilen.slice(-400).reverse(), chatHtml) || '<p class="leer allein">Noch nichts mit deinem Namen.</p>');
 
   // --- Chat ---
   const chatZeilen = chatDaten.concat(zeilen.filter(z => z.text.startsWith('Vom Handy in den Chat:')).map(z => ({ t: z.t, text: z.text.replace('Vom Handy in den Chat: ', ''), ich: true }))).sort((a, b) => a.t - b.t);
-  if (aktuelleSeite === 'chat') $('chatListe').innerHTML = mitTagen(chatZeilen.slice(-400).reverse(), chatHtml) || '<p class="leer">Noch keine Nachrichten. Hier siehst du, was an dich geschrieben wird und was du vom Handy schickst.</p>';
+  if (aktuelleSeite === 'chat') setzHtml($('chatListe'), mitTagen(chatZeilen.slice(-400).reverse(), chatHtml) || '<p class="leer allein">Noch keine Nachrichten. Hier siehst du, was an dich geschrieben wird und was du vom Handy schickst.</p>');
 
   // --- Bücher ---
   const buecher = daten.haupt.filter(m => /Buch/i.test(m.message));
   $('buchAnzahl').textContent = buecher.length + ' in 7 Tagen';
   const tage = [...Array(7)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 6 + i); return d; });
   const proTag = tage.map(d => buecher.filter(b => new Date(b.time * 1000).toDateString() === d.toDateString()).length);
-  $('chartBuch').innerHTML = buecher.length ? balken(tage.map(d => d.toLocaleDateString('de-DE', { weekday: 'short' })), [proTag], ['var(--reihe1)'], true, tage.map((d, i) => `${d.toLocaleDateString('de-DE', { weekday: 'long' })}: ${proTag[i]}`), 'Bücher pro Tag') : '<p class="leer">In den letzten 7 Tagen kam kein Buch.</p>';
+  setzHtml($('chartBuch'), buecher.length ? balken(tage.map(d => d.toLocaleDateString('de-DE', { weekday: 'short' })), [proTag], ['var(--reihe1)'], true, tage.map((d, i) => `${d.toLocaleDateString('de-DE', { weekday: 'long' })}: ${proTag[i]}`), 'Bücher pro Tag') : '<p class="leer">In den letzten 7 Tagen kam kein Buch.</p>');
 
   // --- Meldungen ---
   const alleHinweise = (daten.hinweise || []).map(m => ({ t: m.time, art: m.title || 'chat', text: m.message }))
@@ -889,7 +1046,7 @@ function zeichneAlles() {
     if (l && l.art === m.art && l.text === m.text && l.t - m.t < 7200) l.mal++; else gezeigt.push({ ...m, mal: 1 });   // gleiche hintereinander zusammenfassen
   }
   $('hinweisAnzahl').textContent = alleHinweise.length + (alleHinweise.length === 1 ? ' Meldung' : ' Meldungen') + ' in 7 Tagen';
-  if (aktuelleSeite === 'buch') $('hinweisListe').innerHTML = mitTagen(gezeigt.slice(0, 300), meldungHtml) || '<p class="leer">Nichts da. Alles in Ordnung.</p>';
+  if (aktuelleSeite === 'buch') setzHtml($('hinweisListe'), mitTagen(gezeigt.slice(0, 300), meldungHtml) || '<p class="leer allein">Nichts da. Alles in Ordnung.</p>');
 
   // --- Zaehler (neu seit letztem Ansehen) ---
   zaehler('name', nameZeilen.filter(z => z.t > gesehen.name).length);
@@ -897,6 +1054,8 @@ function zeichneAlles() {
   zaehler('buch', alleHinweise.filter(b => b.t > gesehen.buch).length);
   zaehlerZeigen($('bChat'), neu.chat); zaehlerZeigen($('bBuch'), neu.buch);
   const bn = $('segs').querySelector('[data-s=name] .zahl'); if (bn) zaehlerZeigen(bn, neu.name);
+  // Alles, was Groessen misst, kommt zum Schluss, damit nur einmal gerechnet wird
+  szene(nr); kopfSzene(); schieber();
 }
 
 const neu = { name: 0, chat: 0, buch: 0 };
@@ -914,11 +1073,11 @@ function balken(labels, reihen, farben, werteZeigen, tipps, titel) {
   const Y = v => H - unten - (H - unten - oben) * v / voll;
   let svg = `<svg class="d" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titel)}">`;
   if (!werteZeigen) for (const v of voll > 1 ? [voll / 2, voll] : [1]) svg += `<line x1="0" x2="${W - rand}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rand)"/><text x="${W}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
-  svg += `<line x1="0" x2="${W - rand}" y1="${H - unten}" y2="${H - unten}" stroke="#4a4f5a"/>`;
+  svg += `<line x1="0" x2="${W - rand}" y1="${H - unten}" y2="${H - unten}" stroke="#4c5d7c"/>`;
   reihen.forEach((reihe, r) => reihe.forEach((v, i) => {
     if (!v) return;
-    const x = i * breite + (breite - gruppe) / 2 + r * bb, b = bb - 2 > 1 ? bb - 2 : bb, h = H - unten - Y(v), e = Math.min(4, b / 2, h);
-    svg += `<path d="M${x},${H - unten} v${-(h - e)} q0,${-e} ${e},${-e} h${b - 2 * e} q${e},0 ${e},${e} v${h - e} z" fill="${farben[r]}"/>`;
+    const x = i * breite + (breite - gruppe) / 2 + r * bb, b = bb - 2 > 1 ? bb - 2 : bb, h = H - unten - Y(v);
+    svg += `<path class="saeule" style="--n:${i};transform-origin:0 ${H - unten}px" d="M${x},${H - unten} v${-h} h${b} v${h} z" fill="${farben[r]}"/>`;
     if (werteZeigen) svg += `<text x="${x + b / 2}" y="${Y(v) - 5}" text-anchor="middle" style="fill:var(--text)">${v}</text>`;
   }));
   const jede = Math.ceil(n / 12);
@@ -1086,28 +1245,39 @@ document.querySelectorAll('#schnell button').forEach(b => b.onclick = () => schr
 // ===================== Navigation =====================
 const BEREICHE = {
   home: { titel: 'MC Bot', seiten: { home: 'Start' } },
-  chat: { titel: 'Chat', seiten: { chat: 'Nachrichten', name: 'Mein Name' } },
+  chat: { titel: 'Chat', seiten: { chat: 'Für dich', live: 'Ganzer Chat', name: 'Mein Name' } },
   buch: { titel: 'Meldungen', seiten: { buch: 'Meldungen' } },
   bw: { titel: 'Statistik', seiten: { bw: 'BedWars', akt: 'Bot', log: 'Log' } },
-  einst: { titel: 'Optionen', seiten: { einst: 'Regler', app: 'App' } },
+  einst: { titel: 'Optionen', seiten: { einst: 'Regler', push: 'Mitteilungen', app: 'App' } },
 };
 const bereichVon = s => Object.keys(BEREICHE).find(b => s in BEREICHE[b].seiten) || 'home';
-let aktuelleSeite = 'home';
+addEventListener('scroll', () => document.body.classList.toggle('runter', scrollY > 16), { passive: true });
+let aktuelleSeite = 'home', seiteVorher = null;
+const REIHENFOLGE = Object.values(BEREICHE).flatMap(b => Object.keys(b.seiten));
 function zeigeSeite(s) {
-  const b = bereichVon(s);
+  const b = bereichVon(s), weg = seiteVorher == null ? 0 : Math.sign(REIHENFOLGE.indexOf(s) - REIHENFOLGE.indexOf(seiteVorher)), gleich = document.body.dataset.s === b;
   aktuelleSeite = s in BEREICHE[b].seiten ? s : 'home';
+  seiteVorher = aktuelleSeite;
   document.body.dataset.s = b;
-  $('seitenTitel').textContent = BEREICHE[b].titel;
+  document.body.style.setProperty('--i', Object.keys(BEREICHE).indexOf(b));
+  if ($('seitenTitel').textContent !== BEREICHE[b].titel) { $('seitenTitel').textContent = BEREICHE[b].titel; schneeDrauf($('seitenTitel'), BEREICHE[b].titel); }
   const teile = Object.entries(BEREICHE[b].seiten);
-  $('segs').innerHTML = teile.length < 2 ? '' : teile.map(([k, name]) => `<button data-s="${k}" class="${k === aktuelleSeite ? 'an' : ''}">${name}${k === 'name' ? ' <i class="zahl" style="display:none"></i>' : ''}</button>`).join('');
-  document.querySelectorAll('.seite').forEach(x => x.classList.toggle('aktiv', x.id === 's-' + aktuelleSeite));
+  if (!gleich || !$('segs').children.length) { $('segs').innerHTML = teile.length < 2 ? '' : teile.map(([k, name]) => `<button data-s="${k}">${name}${k === 'name' ? ' <i class="zahl" style="display:none"></i>' : ''}</button>`).join(''); $('segs').style.removeProperty('--w'); }
+  $('segs').querySelectorAll('button').forEach(k => k.classList.toggle('an', k.dataset.s === aktuelleSeite));
+  document.querySelectorAll('.seite').forEach(x => { const an = x.id === 's-' + aktuelleSeite; x.classList.toggle('aktiv', an); x.classList.toggle('vonrechts', an && weg > 0); x.classList.toggle('vonlinks', an && weg < 0); });
   document.querySelectorAll('nav button').forEach(x => { x.classList.toggle('aktiv', x.dataset.s === b); if (x.dataset.s === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
   speichere('mcbot-seite', aktuelleSeite);
   window.scrollTo(0, 0);
+  if (aktuelleSeite === 'akt') aufbauen('chartAktiv', 'chartFelder', 'chartBuch');
+  if (aktuelleSeite === 'bw') aufbauen('bwChart', 'bwTag', 'bwLobbys', 'bwModi', 'bwSpiele');
+  kopfRichtung = weg || 1;
   zeichneAlles();
+  schneeAn();
   if (aktuelleSeite === 'bw') { bwZeichnen(); bwAktualisieren(); }
   if (aktuelleSeite === 'home') shotsLaden();
   if (aktuelleSeite === 'einst') reglerLaden();
+  if (aktuelleSeite === 'push') { pushSagt = ''; pushZeichnen(); reglerLaden().then(pushZeichnen); pushLaden(); }
+  livePruefen();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => zeigeSeite(b.dataset.s));
 $('segs').onclick = e => { const b = e.target.closest('button'); if (b) zeigeSeite(b.dataset.s); };
@@ -1115,7 +1285,7 @@ $('ganzesLog').onclick = () => zeigeSeite('log');
 function wahl(id, tun) {
   $(id).querySelectorAll('button').forEach(b => b.onclick = () => { $(id).querySelectorAll('button').forEach(x => x.classList.toggle('an', x === b)); tun(b); zeichneAlles(); });
 }
-wahl('zeitraum', b => zeitraumStunden = +b.dataset.h);
+wahl('zeitraum', b => { zeitraumStunden = +b.dataset.h; aufbauen('chartAktiv'); });
 wahl('logFilter', b => logFilter = b.dataset.f);
 wahl('hinweisFilter', b => hinweisFilter = b.dataset.f);
 $('logSuche').oninput = () => zeichneAlles();
@@ -1276,6 +1446,431 @@ $('shotListe').onclick = e => { const k = e.target.dataset.k; if (k) shotZeigen(
 $('shotBild').onclick = () => $('shotBild').classList.toggle('gross');
 setInterval(() => { if (!document.hidden && aktuelleSeite === 'home') shotsLaden(); }, 60000);
 
+// ===================== Winter: Szene, Schnee und Bewegung =====================
+// Idee: oben die verschneite Lobby, darunter eine Schneeschicht, darunter gefrorener Stein mit der Bedienung.
+// Das Licht zeigt den Zustand: Nordlicht und bunte Lampen = laeuft, Daemmerung und stehender Schnee = Pause, alles dunkel = aus.
+const PX = 3;                                                     // ein gemalter Pixel ist 3 Punkte gross
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const TEAMS = ['#ff5a52', '#6f9bff', '#ffd84d', '#5fe3ee', '#57e07a', '#ff8ad1', '#ffffff'];   // die BedWars-Teams
+const HIMMEL = {
+  an: ['#070d1c', '#0a1930', '#0f2f49', '#17505f', '#3a8f86'],
+  pause: ['#130f26', '#2a1d42', '#573156', '#a65a58', '#eba268'],
+  aus: ['#0b0d12', '#13161d', '#1e232c', '#2c333e', '#3e4754'],
+  warte: ['#0a1020', '#101c38', '#1a3054', '#2c4c76', '#5076a0'],
+};
+const SCHNEE = { an: ['#e8f0f9', '#b3c8e2'], pause: ['#f6e9e3', '#d6b4b6'], aus: ['#c7d0dc', '#92a0b3'], warte: ['#e8f0f9', '#b3c8e2'] };
+const rausch = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mische = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const css = f => `rgb(${f[0]},${f[1]},${f[2]})`;
+
+// --- Schalter: "Schnee und Animationen" ---
+let winterWahl = lade('mcbot-winter', null);                      // null = so wie es das Handy vorgibt
+const wenigBewegung = matchMedia('(prefers-reduced-motion:reduce)');
+const bewegt = () => winterWahl == null ? !wenigBewegung.matches : winterWahl;
+function winterSetzen() {
+  document.documentElement.classList.toggle('ruhig', !bewegt());
+  $('eWinter').checked = bewegt();
+  $('eWinterText').textContent = winterWahl == null && wenigBewegung.matches ? 'Dein Gerät hat „Bewegung reduzieren“ an, darum ist es hier aus. Du kannst es trotzdem einschalten.' : 'Aus spart etwas Akku. Die Winterszene bleibt, sie bewegt sich nur nicht.';
+  if (bewegt()) schneeAn(); else { heldSchnee.leeren(); kopfSchnee.leeren(); document.getAnimations().forEach(a => a.cancel()); }
+}
+
+// --- Malen in groben Pixeln ---
+function leinwand(c, w, h) {
+  c.width = w; c.height = h; c.style.width = w * PX + 'px'; c.style.height = h * PX + 'px';
+  return c.getContext('2d');
+}
+function himmelMalen(x, W, H, farben) {
+  const f = farben.map(rgb), n = f.length - 1, stufen = 5 * n, tafel = [];
+  for (let i = 0; i <= stufen; i++) { const q = i / stufen * n, k = Math.min(n - 1, Math.floor(q)); tafel.push(mische(f[k], f[k + 1], q - k)); }
+  const bild = x.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) {
+    const d = (BAYER[(y & 3) * 4 + (i & 3)] + .5) / 16 - .5, k = Math.max(0, Math.min(stufen, Math.round(Math.pow(y / (H - 1), 1.15) * stufen + d * .95)));
+    bild.data.set([...tafel[k], 255], (y * W + i) * 4);
+  }
+  x.putImageData(bild, 0, 0);
+}
+// Jeder Zustand hat sein eigenes Licht, darum laufen alle Farben hier durch
+function tonwert(z) {
+  const merke = {};
+  return h => merke[h] || (merke[h] = (() => {
+    const f = rgb(h);
+    if (z === 'aus') { const g = f[0] * .3 + f[1] * .55 + f[2] * .15; return css(mische(mische(f, [g, g, g * 1.06], .8), [16, 19, 26], .42)); }
+    return css(z === 'pause' ? mische(f, [120, 62, 84], .17) : z === 'warte' ? mische(f, [20, 40, 90], .2) : mische(f, [16, 52, 84], Math.min(...f) > 200 ? .04 : .12));
+  })());
+}
+function stift(x, ton) { return (a, b, f, w = 1, h = 1) => { x.fillStyle = f[0] === '#' && f.length === 7 ? ton(f) : f; x.fillRect(Math.round(a), Math.round(b), w, h); }; }
+
+// Schnee, der auf etwas liegt: oben hell, unten Schatten, mit kleinen Nasen
+function liegt(p, x, y, w, dick = 1, art = 0) {
+  for (let i = 0; i < w; i++) {
+    const rand = i === 0 || i === w - 1, h = Math.max(1, dick - (rand ? 1 : 0));
+    p(x + i, y - h, '#f2f8ff', 1, h);
+    if (rausch(x + i, y + art) > .58) p(x + i, y, rausch(i, y) > .5 ? '#dbe8f6' : '#b9cde6');
+  }
+}
+function fichte(p, mx, boden, h, f, schnee) {                      // kleine Fichte in der Ferne
+  for (let i = 0; i < h; i++) {
+    const halb = Math.max(0, Math.floor(i / h * h * .34 + (i % 4) * .5 - .4));
+    p(mx - halb, boden - h + i, f, halb * 2 + 1);
+    if (schnee && (i % 4 === 3 || i === 0)) { p(mx - halb, boden - h + i, schnee); if (i % 8 === 3) p(mx + halb, boden - h + i, schnee); }
+  }
+}
+function berge(p, W, boden, gipfel, neigung, fels, schnee, kappe) {
+  for (let x = 0; x < W; x++) {
+    let y0 = 1e3, gx = 0;
+    for (const [px, py] of gipfel) { const y = py + Math.abs(x - px) * neigung + rausch(px, Math.floor(x / 3)) * 2.4; if (y < y0) { y0 = y; gx = px; } }
+    y0 = Math.round(y0);
+    const grenze = kappe + rausch(x >> 1, gx) * 6 - Math.abs(x - gx) * .28;
+    for (let y = y0; y < boden; y++) p(x, y, (y - y0 < grenze ? schnee : fels)[x < gx + rausch(y, gx) * 3 - 1 ? 0 : 1]);
+  }
+}
+function golem(p, x, y, leuchtet, dick = 1) {                      // Schneegolem mit Kuerbiskopf, y = Boden
+  p(x, y - 6, '#e6f0fb', 9, 6); p(x + 6, y - 6, '#b9cde6', 3, 6); p(x, y - 1, '#a9c0dc', 9);
+  p(x + 1, y - 11, '#eef5fd', 7, 5); p(x + 6, y - 11, '#bed1e8', 2, 5); p(x + 4, y - 9, '#33415a'); p(x + 4, y - 7, '#33415a');
+  p(x - 3, y - 10, '#6b4a2c', 4); p(x - 4, y - 11, '#6b4a2c'); p(x + 8, y - 10, '#54381f', 4); p(x + 12, y - 11, '#54381f');
+  p(x + 1, y - 17, '#d9812a', 7, 6); p(x + 6, y - 17, '#a95c18', 2, 6); p(x + 1, y - 17, '#efa04a', 5); p(x + 3, y - 16, '#c06c1f', 1, 5);
+  const auge = leuchtet ? '#ffe28a' : '#3a2008';
+  p(x + 2, y - 15, auge, 1, 1); p(x + 5, y - 15, auge, 1, 1); p(x + 2, y - 13, auge, 4); p(x + 3, y - 12, auge, 1);
+  liegt(p, x + 1, y - 17, 7, dick);
+}
+
+// --- Die Lobby-Insel im Startbild ---
+const heldBild = { stand: '', nr: null, zone: { r: 0, u: 0 }, top: [], maske: null, W: 0, H: 0 };
+function szene(nr) {
+  const box = $('szeneBox'), w = box.clientWidth, h = box.clientHeight;
+  if (!w) return;
+  const z = document.body.dataset.z, W = Math.ceil(w / PX), H = Math.ceil(h / PX), b = heldBild, stand = [z, W, H].join();
+  if (b.stand !== stand) {
+    const erst = !b.stand || b.W !== W || b.H !== H;
+    if (!erst && bewegt()) {                                       // weich von einem Licht ins andere
+      const alt = $('szeneAlt'), x = leinwand(alt, W, H);
+      x.drawImage($('szene'), 0, 0); x.drawImage($('szeneVorn'), 0, 0);
+      alt.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000, easing: 'ease-in-out' });
+    }
+    b.stand = stand; b.W = W; b.H = H; b.nr = null;
+    insel(z, W, H);
+    heldSchnee.licht(z);
+    schneeAn();
+  }
+  if (b.nr !== nr) { b.nr = nr; nummer(nr, W, H); }
+  const r = box.getBoundingClientRect(), t = $('heldStatus').getBoundingClientRect(), u = $('heldUnter').getBoundingClientRect();
+  b.zone = { r: 20 + Math.max(breiteVon($('heldStatus')), breiteVon($('heldUnter'))), u: Math.max(t.bottom, u.bottom) - r.top };
+}
+function breiteVon(el) { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; }
+
+function insel(z, W, H) {
+  const ton = tonwert(z), an = z === 'an', aus = z === 'aus', dick = aus ? 3 : z === 'pause' ? 2 : 1;
+  // 1. Himmel mit Sternen
+  const hx = leinwand($('szene'), W, H); himmelMalen(hx, W, H, HIMMEL[z]);
+  const hp = stift(hx, f => f);
+  if (!aus) for (let i = 0; i < W * .42; i++) { const y = Math.floor(rausch(i, 2) * H * .55); hp(Math.floor(rausch(i, 1) * W), y, `rgba(255,255,255,${(.12 + rausch(i, 3) * .55 * (z === 'pause' ? .6 : 1)).toFixed(2)})`); }
+  if (z === 'pause') {                                             // die Sonne geht unter
+    const sx = Math.round(W * .44), sy = H - 43;
+    for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const d = Math.hypot(x, y); if (d < 6.4) hp(sx + x, sy + y, y < -1 ? '#ffe9bd' : '#ffd394'); else if (d < 8.6 && (x + y) & 1) hp(sx + x, sy + y, 'rgba(255,211,148,.5)'); }
+  }
+  if (z === 'warte') for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) if (Math.hypot(x, y) < 5.6 && Math.hypot(x + 3, y - 1.5) > 4.9) hp(Math.round(W * .47) + x, H - 43 + y, '#dfe9f8');
+  // 2. Nordlicht, nur wenn der Bot laeuft
+  document.querySelectorAll('.polar').forEach((c, i) => polarlicht(c, W + 26, H, i));
+
+  // 3. Berge, Wald, Inseln
+  const c = $('szeneVorn'), x = leinwand(c, W, H), wald = rgb(HIMMEL[z][3]), dunst = rgb(HIMMEL[z][4]);
+  const q = stift(x, f => f), t = a => css(mische(wald, dunst, a)), dunkel = (a, k) => css(mische(mische(wald, dunst, a), [8, 14, 28], k));
+  berge(q, W, H, [[W * .04, H - 40], [W * .3, H - 47], [W * .55, H - 41], [W * .8, H - 50], [W * 1.02, H - 43]], .72, [t(.42), t(.25)], [css(mische(dunst, [255, 255, 255], .42)), css(mische(dunst, [255, 255, 255], .16))], 6);
+  for (let i = -1; i < W / 7 + 1; i++) fichte(q, Math.round(i * 7 + rausch(i, 5) * 4), H - 12 + Math.round(rausch(i, 6) * 3), 9 + Math.round(rausch(i, 7) * 9), dunkel(.1, .38), css(mische(dunst, [255, 255, 255], .3)));
+
+  // ab hier alles, worauf Schnee liegen bleibt
+  const o = document.createElement('canvas'); o.width = W; o.height = H;
+  const ox = o.getContext('2d', { willReadFrequently: true }), g = stift(ox, ton);
+  const M = W - 35, L = Math.max(10, M - 79), B = H - 28;          // Mitte der grossen und der kleinen Insel, Hoehe der grossen
+  const land = (mx, oben, breite, tiefe) => {
+    for (let y = 0; y < tiefe; y++) {
+      const halb = y < 3 ? breite / 2 : breite / 2 * (1 - Math.pow((y - 2) / tiefe, 1.35)) + rausch(y, mx % 7) * 2 - 1;
+      for (let i = Math.round(-halb); i < Math.round(halb); i++) {
+        const r = rausch(i + mx, y), s = i > breite * .2 ? 1 : 0, k = Math.min(2, s + (r > .72 ? 1 : 0));
+        const eis = y === 2 && r > .5 || y === 3 && r > .85;
+        g(mx + i, oben + y, (y < 2 ? ['#f2f8ff', '#dce9f7', '#c3d6ec'] : eis ? ['#cfe0f3', '#b5cbe5', '#a3bcd9'] : y < tiefe * .42 + r * 3 ? ['#7d5f51', '#6a4e44', '#574039'] : ['#808a9b', '#687284', '#545e70'])[k]);
+      }
+      if (y > 3 && y < tiefe - 2 && rausch(y, mx) > .55) g(mx + Math.round(-halb) - 1, oben + y, '#bfe0f5', 1, 2);
+    }
+    for (let i = -breite / 2 + 4; i < breite / 2 - 4; i += 3) {    // Eiszapfen an der Unterkante
+      const y = oben + 2 + tiefe * Math.pow(1 - Math.abs(i) / (breite / 2), 1 / 1.35), l = 1 + Math.floor(rausch(i, 4) * 4);
+      g(mx + i, y, '#cfe9fb', 1, l); g(mx + i, y + l, '#8fc0e0');
+    }
+  };
+  land(L, B + 1, 36, 21); land(M, B, 62, 30);
+  // Bruecke aus Wolle zwischen den Inseln, leicht verschneit
+  const von = L + 17, bis = M - 30;
+  for (let i = 0, a = von; a < bis; i++, a += 4) { const f = [TEAMS[0], TEAMS[2], TEAMS[1], '#e6e8ea'][(i >> 1) % 4]; g(a, B + 1, f, 4, 3); g(a, B + 3, 'rgba(0,0,0,.28)', 4); g(a + 3, B + 1, 'rgba(0,0,0,.16)', 1, 3); if (aus || rausch(i, 8) > .35) liegt(g, a, B + 1, 4, 1, 3); }
+
+  // Pfosten mit Laternen, dazwischen die Lichterkette
+  const lampen = [], pf1 = L + 13, pf2 = M - 28, ho = B - 16;
+  for (const a of [pf1, pf2]) { g(a, ho, '#6b4a2c', 2, 17); g(a + 1, ho, '#4a321c', 1, 17); liegt(g, a - 1, ho, 4, 1); }
+  let nr = 0;
+  const spann = pf2 - pf1 - 2, haeng = Math.min(9, spann * .2);
+  for (let i = 0; i <= spann; i++) {
+    const k = i / spann, y = ho + 2 + haeng * 4 * k * (1 - k);
+    g(pf1 + 2 + i, y, '#2b3a55'); if (i % 5 === 2) lampen.push([pf1 + 2 + i, Math.round(y) + 1, nr++]);
+  }
+  golem(g, L - 9, B + 1, an, dick);
+
+  // Generator, auf dem der Diamant schwebt
+  const G = M - 22; g(G, B - 2, '#4a5263', 7, 2); g(G, B - 2, '#7b869a', 7); if (dick > 1) liegt(g, G, B - 2, 7, dick - 1);
+  // Bett: Holz, Decke, Kissen
+  g(M - 9, B - 2, '#6b4a2c', 2, 2); g(M + 7, B - 2, '#54381f', 2, 2); g(M - 9, B - 4, '#a77a4a', 18, 2); g(M + 7, B - 4, '#8a6239', 2, 2);
+  g(M - 9, B - 8, '#f4f5f7', 5, 4); g(M - 9, B - 5, '#c5cfde', 5); g(M - 4, B - 8, '#d8443a', 13, 4); g(M - 4, B - 5, '#a92e27', 13); g(M + 7, B - 7, '#a92e27', 2, 3);
+  liegt(g, M - 9, B - 8, 18, dick, 2);
+  // Geschenke
+  g(M + 12, B - 5, '#3f7fd0', 5, 5); g(M + 14, B - 5, '#ffe08a', 1, 5); g(M + 16, B - 5, '#2e61a5', 1, 5); g(M + 13, B - 6, '#ffe08a'); g(M + 15, B - 6, '#ffe08a');
+  // Weihnachtsbaum: eine Fichte mit Lampen in den Teamfarben
+  const T = M + 24, hoch = 28, fuss = B - 3;
+  g(T - 1, fuss, '#6b4a2c', 3, 3); g(T + 1, fuss, '#4a321c', 1, 3);
+  for (let i = 0; i < hoch; i++) {
+    const stufe = i % 7, halb = Math.max(0, Math.floor(i / hoch * 7.4 + stufe * .42 - .3)), y = fuss - hoch + i;
+    for (let a = -halb; a <= halb; a++) { const r = rausch(a + 40, i); g(T + a, y, stufe === 6 && r > .3 ? '#174a35' : a > halb * .35 ? (r > .6 ? '#1b5a3d' : '#1f6644') : r > .72 ? '#3a9a68' : '#2b7f54'); }
+    if (stufe === 5 || i === 1) for (let a = -halb; a <= halb; a++) if (Math.abs(a) > halb - 2 - dick + rausch(a, i) * 2) g(T + a, y, a > 0 ? '#c3d8ee' : '#f2f8ff');
+    if (stufe === 3 && i > 5) for (let a = -halb + 1; a < halb; a += 4) lampen.push([T + a, y + (a & 1), nr++]);
+  }
+  for (const [a, b2, f] of [[0, -4, '#ffe28a'], [-1, -3, '#ffd35c'], [0, -3, '#fff3c4'], [1, -3, '#ffd35c'], [0, -2, '#ffd35c']]) g(T + a, fuss - hoch + b2 + 1, f);
+  g(T + 5, B - 4, '#d8443a', 5, 4); g(T + 7, B - 4, '#f4f5f7', 1, 4); g(T + 9, B - 4, '#a92e27', 1, 4); liegt(g, T + 5, B - 4, 5, Math.max(1, dick - 1));
+  // Laterne am grossen Pfosten
+  const la = [pf2 - 2, ho + 1]; g(la[0] - 1, la[1], '#39445a', 5); g(la[0], la[1] + 1, an ? '#ffd68a' : '#5b6579', 3, 4); g(la[0] - 1, la[1] + 5, '#39445a', 5);
+  for (const [a, b2, i] of lampen) g(a, b2, aus ? '#4b566b' : z === 'pause' ? '#c79a3c' : TEAMS[i % TEAMS.length]);
+
+  // Wo Schnee landen darf und was fernen Schnee verdeckt
+  const alpha = ox.getImageData(0, 0, W, H).data, b = heldBild;
+  b.maske = new Uint8Array(W * H); b.top = new Array(W).fill(999);
+  for (let i = 0; i < W * H; i++) if (alpha[i * 4 + 3]) { b.maske[i] = 1; const k = i % W; if (b.top[k] === 999) b.top[k] = Math.floor(i / W); }
+  x.drawImage(o, 0, 0);
+  // Schneewehe ganz vorn, geht ohne Kante in die Zahlenleiste ueber
+  const [hell, matt] = SCHNEE[z];
+  for (let i = 0; i < W; i++) { const y = Math.round(H - 3.4 - 1.8 * Math.sin(i / 11 + .6) - 1.3 * Math.sin(i / 4.7)); q(i, y, '#ffffff'); q(i, y + 1, hell, 1, H - y); if (rausch(i, 11) > .86) q(i, y + 2, matt, 2); if (y < b.top[i]) b.top[i] = y; for (let k = y; k < H; k++) b.maske[k * W + i] = 1; }
+
+  // 4. Licht: drei Gruppen, die unabhaengig voneinander funkeln
+  document.querySelectorAll('.lampe').forEach((l, gr) => {
+    const lx = leinwand(l, W, H); if (aus) return;
+    const punkt = (a, b2, f, stark) => { const [r, gg, bb] = rgb(f), f2 = (i, j, k, w = 1, h = 1) => { lx.fillStyle = `rgba(${r},${gg},${bb},${k})`; lx.fillRect(a + i, b2 + j, w, h); };
+      f2(-2, -1, .1 * stark, 5, 3); f2(-1, -2, .1 * stark, 3, 5); f2(-1, 0, .34 * stark, 3); f2(0, -1, .34 * stark, 1, 3); lx.fillStyle = css(mische([r, gg, bb], [255, 255, 255], .35)); lx.fillRect(a, b2, 1, 1); };
+    lampen.forEach(([a, b2, i]) => { if (i % 3 === gr) punkt(a, b2, z === 'pause' ? '#ffc24a' : z === 'warte' ? '#9db7dc' : TEAMS[i % TEAMS.length], z === 'warte' ? .4 : 1.25); });
+    if (gr === 0 && z !== 'warte') punkt(T, fuss - hoch - 2, '#ffe28a', 1.3);
+    if (gr === 1 && an) {                                          // Laternenschein auf dem Schnee
+      lx.fillStyle = 'rgba(255,205,120,.9)'; lx.fillRect(la[0], la[1] + 1, 3, 4);
+      for (let i = -11; i <= 11; i++) for (let j = -9; j <= 14; j++) { const d = Math.hypot(i, j * .9); if (d < 12 && BAYER[((j + 12) & 3) * 4 + ((i + 12) & 3)] / 16 > d / 12) { lx.fillStyle = `rgba(255,190,96,${(.26 * (1 - d / 12)).toFixed(2)})`; lx.fillRect(la[0] + 1 + i, la[1] + 3 + j, 1, 1); } }
+    }
+  });
+  // 5. Diamant
+  const d = stift(leinwand($('diamant'), 7, 8), ton);
+  d(2, 0, '#c9fffb', 3); d(1, 1, '#7ff0ea', 5); d(0, 2, '#62dcd6', 7, 2); d(1, 4, '#46c8c3', 5); d(2, 5, '#36aeab', 3); d(3, 6, '#2c9a98'); d(2, 1, '#eafffd', 2); d(1, 2, '#c9fffb', 1, 2); d(5, 2, '#3cb8b4', 2, 2);
+  $('diamant').style.left = G * PX + 'px'; $('diamant').style.top = (B - 13) * PX + 'px';
+}
+function polarlicht(c, W, H, nr) {
+  const x = leinwand(c, W, H);
+  if (document.body.dataset.z !== 'an') return;
+  const oben = rgb(nr ? '#5a7dff' : '#3f8cff'), unten = rgb(nr ? '#5affd0' : '#4dffa6');
+  for (let i = 0; i < W; i++) {
+    const k = i / W, fuss = H * (nr ? .5 : .62) - k * H * .3 + 6 * Math.sin(i / 13 + nr * 2) + 3.4 * Math.sin(i / 5.3 + nr), hoch = 15 + 9 * Math.sin(i / 7 + nr * 3) + 7 * rausch(i >> 1, nr), kraft = (.5 + .5 * Math.sin(i / 19 + 1 + nr * 2.2)) * (nr ? .5 : .8);
+    for (let j = 0; j < hoch + 3; j++) {
+      const y = Math.round(fuss) - j, t = j / hoch, a = j < 2 ? .5 * kraft : kraft * Math.pow(Math.max(0, 1 - t), 1.5), stufe = Math.floor(a * 6 + BAYER[(y & 3) * 4 + (i & 3)] / 16) / 6;
+      if (stufe > 0) { x.fillStyle = `rgba(${mische(unten, oben, Math.min(1, t * 1.15)).join()},${(stufe * .74).toFixed(2)})`; x.fillRect(i, y, 1, 1); }
+    }
+  }
+}
+function nummer(nr, W, H) {                                        // Lobby-Nummer schwebt ueber dem Bett, wie die Anzeigen in Hypixel
+  const c = $('nummer');
+  if (!(nr > 0)) { c.style.display = 'none'; return; }
+  const { p, breite } = pixelPunkte(String(nr)), x = leinwand(c, breite * 2 + 3, 18);
+  for (const [i, j] of p) { x.fillStyle = 'rgba(4,10,24,.6)'; x.fillRect(i * 2 + 1, j * 2 + 3, 3, 2); }
+  for (const [i, j] of p) { x.fillStyle = '#bcd3ef'; x.fillRect(i * 2, j * 2 + 2, 3, 2); }
+  for (const [i, j] of p) if (!p.some(([a, b]) => a === i && b < j)) { x.fillStyle = '#fff'; x.fillRect(i * 2, j * 2 + 1, 3, 2); }
+  c.style.display = ''; c.style.left = Math.round(W - 35 - breite) * PX + 'px'; c.style.top = (H - 28 - 32) * PX + 'px';
+  c.classList.remove('neu'); void c.offsetWidth; c.classList.add('neu');
+}
+
+// --- Fallender Schnee: drei Tiefen, gemeinsamer Wind ---
+const FLOCKE = [{ s: 2, v: 13, a: .5, wind: .5 }, { s: 3, v: 25, a: .85, wind: .8 }, { s: 3, v: 43, a: .6, wind: 1.3 }];
+function schneeflaeche(id, menge) {
+  const c = $(id), x = c.getContext('2d');
+  return {
+    fl: [], tempo: 1, ziel: 1, boe: 0, b: 0, h: 0, d: 1, rest: Infinity, sichtbar: true, mal: 1,
+    licht(z) { this.ziel = z === 'pause' ? 0 : z === 'aus' ? .75 : 1; this.mal = z === 'aus' ? 1.5 : 1; },
+    groesse() {
+      const b = c.clientWidth, h = c.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+      if (b !== this.b || h !== this.h || d !== this.d) { this.b = b; this.h = h; this.d = d; c.width = b * d; c.height = h * d; this.fl = []; }
+      const n = Math.round(menge * b * h / 1e5 * this.mal);
+      while (this.fl.length < n) this.fl.push(this.neu({}, true));
+      if (this.fl.length > n) this.fl.length = n;
+    },
+    neu(f, ueberall) {
+      const r = Math.random();
+      f.z = r < .5 ? 0 : r < .93 ? 1 : 2; f.x = Math.random() * this.b; f.y = ueberall ? Math.random() * this.h : -12 - Math.random() * 30;
+      f.k = .75 + Math.random() * .5; f.ph = Math.random() * 6.3; f.fr = .5 + Math.random() * .9; f.am = 5 + Math.random() * 9; f.l = 0;
+      return f;
+    },
+    dran() { return this.sichtbar && this.b && this.rest > 0 && !(this.ziel === 0 && this.tempo < .01); },
+    leeren() { x.clearRect(0, 0, c.width, c.height); if (this === kopfSchnee) this.rest = 0; },
+    schritt(dt, t) {
+      this.tempo += (this.ziel - this.tempo) * Math.min(1, dt * 1.6); this.boe *= Math.exp(-dt * 1.5); this.rest -= dt;
+      const wind = (9 * Math.sin(t * .23) + 5 * Math.sin(t * .61 + 1)) * this.tempo + this.boe, held = this === heldSchnee, { top, maske, W, H } = heldBild, { b, h, d } = this, aus = Math.min(1, this.rest / 1.6);
+      x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#fff';
+      for (const f of this.fl) {
+        const a = FLOCKE[f.z];
+        let alpha = a.a * aus;
+        if (f.l) { f.l -= dt; alpha *= Math.min(1, f.l / .7); if (f.l <= 0) { this.neu(f); continue; } }
+        else {
+          f.y += (a.v * f.k * this.tempo + Math.abs(this.boe) * .12) * dt; f.x += (wind * a.wind + Math.sin(t * f.fr + f.ph) * f.am * this.tempo) * dt;
+          if (f.x < -9) f.x += b + 18; else if (f.x > b + 9) f.x -= b + 18;
+          if (f.y > h + 6) { this.neu(f); continue; }
+          if (held && f.z < 2) {
+            const i = Math.floor(f.x / PX), j = Math.floor(f.y / PX);
+            if (i >= 0 && i < W && j >= 0 && j < H) {
+              if (f.z === 0) { if (maske[j * W + i]) continue; }
+              else if (j >= top[i] && j < top[i] + 3) { f.l = 1.4; f.y = top[i] * PX - 1; }
+            }
+          }
+        }
+        const zone = held ? heldBild.zone : kopfBild.zone;
+        if (f.y < zone.u + 14 && f.x < zone.r + 24) alpha *= .22 + .78 * Math.max(0, Math.min(1, Math.max((f.y - zone.u) / 14, (f.x - zone.r) / 24)));   // hinter Text nur ganz zart
+        x.globalAlpha = alpha;
+        const s = a.s * d, X = f.x * d, Y = f.y * d;
+        if (f.z === 2) { x.fillRect(X, Y - s, s, 3 * s); x.fillRect(X - s, Y, s, s); x.fillRect(X + s, Y, s, s); } else x.fillRect(X, Y, s, s);
+      }
+    },
+  };
+}
+const heldSchnee = schneeflaeche('schnee', 62), kopfSchnee = schneeflaeche('kopfSchnee', 85);
+kopfSchnee.rest = 0;
+let schneeLauf = 0, schneeZeit = 0, schneeBild = 0, beruehrt = performance.now();
+function schneeTakt(t) {
+  schneeLauf = 0;
+  const da = [heldSchnee, kopfSchnee].filter(s => s.dran());
+  if (!da.length || document.hidden || !bewegt()) return;
+  // Schaut eine Minute lang niemand hin, reicht die halbe Bildrate
+  if (t - beruehrt < 60000 || schneeBild++ & 1) { const dt = Math.min(.05, Math.max(0, t - schneeZeit) / 1000); schneeZeit = t; for (const s of da) s.schritt(dt, t / 1000); }
+  schneeLauf = requestAnimationFrame(schneeTakt);
+}
+function schneeAn() {
+  if (document.hidden || !bewegt()) return;
+  if (aktuelleSeite === 'home') heldSchnee.groesse(); else heldSchnee.b = 0;
+  if (schneeLauf) return;
+  schneeZeit = performance.now(); schneeLauf = requestAnimationFrame(schneeTakt);
+}
+addEventListener('pointerdown', () => { beruehrt = performance.now(); schneeAn(); }, { passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) schneeAn(); });
+document.addEventListener('touchstart', () => {}, { passive: true });   // ohne das zeigt Safari keine gedrueckten Knoepfe
+new IntersectionObserver(e => { const da = e[e.length - 1].isIntersecting; heldSchnee.sichtbar = da; document.querySelector('.held').classList.toggle('fern', !da); if (da) schneeAn(); }).observe(document.querySelector('.held'));
+// Tippen auf die Szene: eine Boe weht vom Finger weg
+document.querySelector('.held').addEventListener('pointerdown', e => { const r = e.currentTarget.getBoundingClientRect(); heldSchnee.boe = (e.clientX - r.left < r.width / 2 ? 1 : -1) * 170; if (heldSchnee.ziel === 0) heldSchnee.tempo = .5; schneeAn(); });
+
+// --- Kopf der anderen Seiten: ein Stueck weiter im selben Winterdorf ---
+const MOTIV = {
+  chat(p) {                                                        // Eichenschild
+    p(18, 13, '#6b4a2c', 3, 11); p(20, 13, '#4a321c', 1, 11); p(5, 2, '#4f3520', 29, 13); p(6, 3, '#a9793f', 27, 11); for (const y of [6, 10]) p(6, y, '#926634', 27);
+    p(9, 5, '#3a2614', 17); p(9, 8, '#3a2614', 21); p(9, 12, '#3a2614', 12); p(32, 3, '#8a6033', 1, 11); liegt(p, 5, 2, 29, 2);
+  },
+  buch(p) {                                                        // Truhe mit Geschenken
+    p(18, 11, '#5a3913', 18, 13); p(19, 12, '#b27a35', 16, 11); p(19, 16, '#5a3913', 16); p(32, 12, '#8f5f26', 3, 11); p(25, 14, '#4a5263', 4, 5); p(26, 15, '#dfe6ef', 2, 3); liegt(p, 18, 11, 18, 2);
+    p(3, 14, '#c9473e', 12, 10); p(12, 14, '#9c312b', 3, 10); p(8, 14, '#f4f5f7', 2, 10); p(3, 18, '#f4f5f7', 12); p(6, 12, '#f4f5f7', 2, 2); p(10, 12, '#f4f5f7', 2, 2);
+    p(5, 5, '#3f7fd0', 8, 7); p(11, 5, '#2e61a5', 2, 7); p(8, 5, '#ffe08a', 1, 7); liegt(p, 5, 5, 8, 1);
+  },
+  bw(p) {                                                          // Betten der Teams auf einem Siegertreppchen aus Schnee
+    const bett = (x, y, f, d) => { p(x, y + 5, '#a77a4a', 12, 2); p(x + 10, y + 5, '#8a6239', 2, 2); p(x, y + 7, '#5c4027', 2); p(x + 10, y + 7, '#5c4027', 2); p(x, y + 1, '#f4f5f7', 4, 4); p(x, y + 4, '#c5cfde', 4); p(x + 4, y + 1, f, 8, 4); p(x + 4, y + 4, d, 8); liegt(p, x, y + 1, 12, 1, x); };
+    p(13, 14, '#dce9f7', 14, 10); p(13, 14, '#f6faff', 14, 2); p(24, 14, '#a9c0dc', 3, 10); p(13, 19, '#b9cde6', 14); p(27, 19, '#dce9f7', 13, 5); p(27, 19, '#f6faff', 13); p(37, 20, '#a9c0dc', 3, 4);
+    bett(14, 6, '#d8443a', '#a92e27'); bett(0, 16, '#3f7fd0', '#2e61a5'); bett(28, 11, '#3cc3cc', '#2a929a');
+  },
+  einst(p) {                                                       // Werkbank und Ofen
+    p(4, 11, '#5a3d20', 14, 13); p(5, 12, '#b98a55', 12, 3); p(5, 15, '#8a6239', 12, 8); p(8, 12, '#8a6239', 1, 3); p(13, 12, '#8a6239', 1, 3); p(5, 18, '#6f4d2a', 12); p(7, 16, '#cfd6df', 2, 5); p(12, 16, '#cfd6df', 1, 5); p(11, 16, '#cfd6df', 3); liegt(p, 4, 11, 14, 1);
+    p(21, 9, '#4d5565', 15, 15); p(22, 10, '#8b94a4', 13, 13); p(32, 10, '#6d7687', 3, 13); p(24, 12, '#4d5565', 8, 2); p(24, 17, '#1b1512', 8, 6); p(25, 19, '#ff8a33', 6, 4); p(26, 18, '#ffb04a', 2, 4); p(29, 18, '#ffb04a', 1, 4); p(27, 20, '#ffe28a', 2, 3); liegt(p, 21, 9, 15, 2);
+  },
+};
+const kopfBild = { stand: '', ort: '', zone: { r: 0, u: 0 } };
+let kopfRichtung = 1;
+function kopfSzene() {
+  const box = $('kopfBox'), w = box.clientWidth, h = box.clientHeight, ort = document.body.dataset.s;
+  if (!w || ort === 'home') return;
+  const z = document.body.dataset.z, W = Math.ceil(w / PX) + 24, H = Math.ceil(h / PX), stand = [z, W, H].join();
+  if (kopfBild.stand !== stand) {
+    kopfBild.stand = stand; kopfBild.ort = '';
+    const x = leinwand($('kopfBild'), W, H), p = stift(x, f => f), dunst = rgb(HIMMEL[z][3]), [hell, matt] = SCHNEE[z];
+    himmelMalen(x, W, H, HIMMEL[z].slice(0, 4));
+    if (z !== 'aus') for (let i = 0; i < W * .3; i++) p(Math.floor(rausch(i, 21) * W), Math.floor(rausch(i, 22) * H * .6), `rgba(255,255,255,${(.1 + rausch(i, 23) * (rausch(i, 21) * W < 88 ? .1 : .4)).toFixed(2)})`);
+    for (let i = -1; i < W / 9 + 1; i++) fichte(p, Math.round(i * 9 + rausch(i, 25) * 6), H - 3, 11 + Math.round(rausch(i, 27) * 8), css(mische(dunst, [8, 14, 28], .66)), css(mische(dunst, [8, 14, 28], i * 9 < 88 ? .5 : .1)));   // hinter dem Titel dunkler, damit er lesbar bleibt
+    for (let i = 0; i < W; i++) { const y = Math.round(H - 4.2 - 1.1 * Math.sin(i / 9) - .8 * Math.sin(i / 3.7 + 1)); p(i, y, '#ffffff'); p(i, y + 1, hell, 1, H); if (rausch(i, 31) > .85) p(i, y + 2, matt, 2); }
+  }
+  kopfBild.zone = { r: 20 + Math.max(breiteVon($('seitenTitel')), breiteVon($('statusText')) + 18), u: h - 14 };
+  if (kopfBild.ort !== ort) {
+    kopfBild.ort = ort;
+    const m = $('motiv');
+    MOTIV[ort](stift(leinwand(m, 40, 24), tonwert(z)));
+    spiele(m, [{ transform: `translateX(${kopfRichtung * 54}px)`, opacity: 0 }, { opacity: 1, offset: .5 }, { transform: 'none' }], 750);
+    if (bewegt()) { kopfSchnee.b = 0; kopfSchnee.groesse(); kopfSchnee.rest = 5.5; kopfSchnee.boe = kopfRichtung * -120; schneeAn(); }
+  }
+}
+
+// --- Bilder, die nur einmal gemalt werden: Schneekanten, Stein, Golem ---
+function kachel(w, h, malen) {
+  const k = document.createElement('canvas'), n = 6; k.width = w * n; k.height = h * n;
+  const x = k.getContext('2d'), p = (a, b, f, c = 1, d = 1) => { x.fillStyle = f; x.fillRect(a * n, b * n, c * n, d * n); };
+  p.frei = (a, b, c, d) => x.clearRect(a * n, b * n, c * n, d * n);
+  malen(p);
+  return `url(${k.toDataURL()})`;
+}
+// Unterkante der Schneeschicht (oben glatt) und Schneedecke fuer Karten (oben buckelig)
+const kanten = {};
+function kante(z, decke) {
+  const name = z + (decke ? 'd' : '');
+  if (kanten[name]) return kanten[name];
+  const [hell, matt] = SCHNEE[z];
+  return kanten[name] = kachel(64, decke ? 8 : 6, p => {
+    if (decke) for (let x = 0; x < 64; x++) { const y = Math.round(1.1 + Math.sin(x / 64 * 6.283 * 3) * .7 + Math.sin(x / 64 * 6.283 * 5 + 1) * .6); p(x, y, '#ffffff'); p(x, y + 1, hell, 1, 7 - y); p(x, 4, hell); }
+    if (decke) { const w = p; for (let x = 0; x < 64; x++) p.frei(x, 4, 1, 4); p = (a, b, f, c, d) => w(a, b + 3, f, c, d); }
+    for (let x = 0; x < 64;) { const b = 2 + Math.floor(rausch(x, 41) * 3), l = 2 + Math.floor(Math.pow(rausch(x, 42), 1.7) * 4.6); for (let i = 0; i < b && x < 64; i++, x++) { const t = l - (i === 0 && l > 3 ? 1 : 0); p(x, 0, hell, 1, t - 1); p(x, t - 1, matt); } }
+  });
+}
+document.documentElement.style.setProperty('--stein', kachel(48, 48, p => {   // gefrorener Tiefenschiefer
+  for (let i = 0; i < 190; i++) { const l = 2 + Math.floor(rausch(i, 51) * 5); p(Math.floor(rausch(i, 52) * 48), Math.floor(rausch(i, 53) * 48), i % 3 ? 'rgba(0,0,0,.13)' : 'rgba(140,175,225,.035)', l); }
+}));
+document.documentElement.style.setProperty('--golem', kachel(18, 19, p => golem(p, 5, 19, false)));
+
+// --- Kleine Bewegungen ---
+// Zahlen springen Ziffer fuer Ziffer um
+function rolle(el, text) {
+  text = String(text); const alt = el.textContent;
+  if (alt === text) return;
+  if (!bewegt() || !el.closest('.seite.aktiv')) { el.textContent = text; return; }
+  const a = [...alt.padStart(text.length)].slice(-text.length);
+  el.innerHTML = [...text].map((c, i) => c === a[i] ? `<span>${esc(c)}</span>` : `<span class="rollt" data-v="${esc(a[i])}" style="--n:${text.length - 1 - i}">${esc(c)}</span>`).join('');
+}
+// Auf neuer Pixelschrift legt sich der Schnee kurz danach ab
+function schneeDrauf(el, text) {
+  el.dataset.t = text;
+  spiele(el, [{ opacity: 0, transform: 'translateY(-14px)' }, {}], 600, 280, '::after');
+  if (el === $('heldStatus')) spiele(el, [{ opacity: 0, transform: 'translateY(16px)' }, {}], 450);
+}
+// Einmalige Bewegung, ohne dass der Browser dafuer das Layout neu rechnen muss
+function spiele(el, bilder, dauer, warten = 0, pseudoElement) { if (bewegt()) queueMicrotask(() => bewegt() && el.animate(bilder, { duration: dauer, delay: warten, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement })); }
+// Nur neu einsetzen, wenn sich wirklich etwas geaendert hat (sonst fangen Animationen von vorn an)
+function setzHtml(el, html) { if (el.alterStand === html) return false; el.alterStand = html; el.innerHTML = html; return true; }
+// Diagramme bauen sich beim Oeffnen und beim Umschalten auf, nicht bei jeder Aktualisierung
+function aufbauen(...ids) { for (const id of ids) { const el = $(id); el.alterStand = null; el.classList.add('baut'); clearTimeout(el.bauUhr); el.bauUhr = setTimeout(() => el.classList.remove('baut'), 1500); } }
+// Der Reiter gleitet zur gewaehlten Stelle
+function schieber() {
+  const masse = [...document.querySelectorAll('.seg')].map(s => { const an = s.querySelector('.an'); return an && s.offsetParent && [s, an.offsetLeft + 'px', an.offsetWidth + 'px']; });
+  masse.filter(Boolean).forEach(([s, x, w]) => {
+    if (s.style.getPropertyValue('--x') === x && s.style.getPropertyValue('--w') === w) return;
+    const erst = !s.style.getPropertyValue('--w');
+    if (erst) s.classList.add('sofort');
+    s.style.setProperty('--x', x); s.style.setProperty('--w', w);
+    if (erst) requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove('sofort')));
+  });
+}
+$('eWinter').onchange = () => { winterWahl = $('eWinter').checked; speichere('mcbot-winter', winterWahl); winterSetzen(); };
+wenigBewegung.addEventListener('change', winterSetzen);
+let breiteAlt = innerWidth;
+addEventListener('resize', () => { if (innerWidth === breiteAlt) return; breiteAlt = innerWidth; zeichneAlles(); schieber(); });
+// Aendert sich der Platz fuer die Bilder (Drehen, Rand der Kamera-Kerbe), neu malen
+const platz = new ResizeObserver(() => { heldSchnee.b = kopfSchnee.b = 0; if (aktuelleSeite === 'home') szene(heldBild.nr); else kopfSzene(); schneeAn(); });
+for (const id of ['szeneBox', 'kopfBox']) platz.observe($(id), { box: 'border-box' });
+
 // ===================== BedWars (zaehlt die Mod direkt im Spiel) =====================
 const zahl = n => n == null ? '–' : Math.round(n).toLocaleString('de-DE');
 const MODUSNAMEN = { solo: 'Solo', doubles: 'Doppel', practice: 'Übung', '40v40 castle v2': 'Castle 40v40', 'duels bed wars': 'BedWars-Duell' };
@@ -1370,6 +1965,7 @@ function bwLinienDiagramm(p) {
   }
   const art = bwBereich !== 'r24h' && spanne < 2 * 86400 ? 'r24h' : bwBereich, marken = spanne < 600 ? 2 : 4;
   for (let i = 0; i <= marken; i++) svg += `<text x="${X(t0 + (t1 - t0) * i / marken)}" y="${H - 5}" text-anchor="${i === 0 ? 'start' : i === marken ? 'end' : 'middle'}">${bwZeitText(t0 + (t1 - t0) * i / marken, art, true)}</text>`;
+  svg += `<rect class="vorhang" x="${L}" y="0" width="${W - L}" height="${H - U - 1}" fill="var(--karte)"/>`;
   svg += `<line id="bwKreuz" x1="0" x2="0" y1="${O}" y2="${H - U}" stroke="var(--grau)" stroke-width="1" style="display:none"/><circle id="bwPunkt" r="5" fill="${farbe}" stroke="var(--karte)" stroke-width="2" style="display:none"/>`;
   bwLinie = ab.map(a => ({ x: X(a.t), y: Y(a.avg), a }));
   return svg + '</svg>';
@@ -1401,7 +1997,7 @@ function bwTagDiagramm() {
   let svg = `<svg class="d" viewBox="0 0 ${W} ${H}" role="img" aria-label="Durchschnittliche BedWars-Spieler pro Uhrzeit">`;
   bwStunden.forEach((v, h) => {
     const x = L + h * b;
-    if (v != null) { const hh = Math.max(5, (H - U - O) * v / max); svg += `<path d="M${x + 1},${H - U} v${-(hh - 4)} q0,-4 4,-4 h${b - 10} q4,0 4,4 v${hh - 4} z" fill="${h === jetzt ? 'var(--reihe1)' : '#4a5a55'}"/>`; }
+    if (v != null) { const hh = Math.max(5, (H - U - O) * v / max); svg += `<path class="saeule" style="--n:${h};transform-origin:0 ${H - U}px" d="M${x + 1},${H - U} v${-hh} h${b - 3} v${hh} z" fill="${h === jetzt ? 'var(--reihe1)' : '#566a8c'}"/>`; }
     if (h % 3 === 0) svg += `<text x="${x + b / 2}" y="${H - 4}" text-anchor="middle">${h}</text>`;
   });
   const top = bwStunden.indexOf(Math.max(...da)), tief = bwStunden.indexOf(Math.min(...da));
@@ -1418,7 +2014,7 @@ $('bwTagBox').addEventListener('pointermove', bwTagHover);
 $('bwTagBox').addEventListener('pointerdown', bwTagHover);
 $('bwTagBox').addEventListener('pointerleave', () => $('bwTagTip').style.display = 'none');
 
-const bwBalken = (liste, hell) => { const max = Math.max(1, ...liste.map(x => x[1])); return liste.map(([k, v]) => `<div class="spiel${hell(k) ? ' bw' : ''}"><span>${esc(k)}</span><div class="bar" style="width:${Math.max(2, 100 * v / max)}%"></div><span>${zahl(v)}</span></div>`).join(''); };
+const bwBalken = (liste, hell) => { const max = Math.max(1, ...liste.map(x => x[1])); return liste.map(([k, v], i) => `<div class="spiel${hell(k) ? ' bw' : ''}"><span>${esc(k)}</span><div class="bar" style="--n:${i};width:${Math.max(2, 100 * v / max)}%"></div><span>${zahl(v)}</span></div>`).join(''); };
 const umlaute = t => t.replace(/aehl/g, 'ähl').replace(/Menue/g, 'Menü').replace(/laeuft/g, 'läuft');
 
 function bwZaehlStand() {
@@ -1455,7 +2051,8 @@ function bwZeichnen() {
   const j = bwJetzt, lobbys = j && j.lobbys || [], s = modLive(), hier = bwHier = s ? s.feld : 0;
   if (j) {
     const alt = Math.round((Date.now() - j.t) / 60000), summe = lobbys.reduce((x, l) => x + l[1], 0);
-    $('bwJetzt').innerHTML = j.bw != null ? pixelZahl(j.bw) : lobbys.length ? pixelZahl(summe) : '–';
+    const gesamt = j.bw != null ? zahl(j.bw) : lobbys.length ? zahl(summe) : '–';
+    if ($('bwZahl').textContent !== gesamt) { rolle($('bwZahl'), gesamt); schneeDrauf($('bwZahl'), gesamt); }
     $('bwJetzt').classList.toggle('alt', alt > 60);
     $('bwStand').textContent = alt < 1 ? 'gerade eben' : alt < 90 ? `vor ${alt} Min` : zeit(j.t / 1000, true);
     let u = j.bw == null ? 'Nur in den Lobbys gezählt.' : '';
@@ -1468,14 +2065,14 @@ function bwZeichnen() {
     }
     $('bwUnter').innerHTML = u || 'Alle Spieler in BedWars, in Lobbys und Runden.';
     $('bwLobSumme').textContent = lobbys.length ? `${zahl(summe)} Spieler in ${lobbys.length}` : '';
-  } else { $('bwJetzt').textContent = '–'; $('bwUnter').textContent = 'Noch nichts gezählt.'; }
+  } else { $('bwZahl').textContent = '–'; $('bwZahl').dataset.t = ''; $('bwUnter').textContent = 'Noch nichts gezählt.'; }
 
-  // Lobbys: je voller, desto hoeher der blaue Stand
+  // Lobbys: je voller, desto hoeher der Schnee, in 8 Schichten wie im Spiel
   const meiste = Math.max(1, ...lobbys.map(l => l[1]));
-  $('bwLobbys').innerHTML = lobbys.map(([nr, n, p]) => `<button data-l="${nr}" class="${bwArt === nr ? 'an' : ''}" style="--v:${Math.round(100 * n / (p || meiste))}%" aria-label="Lobby ${nr}: ${n}${p ? ' von ' + p : ''} Spieler, Verlauf zeigen"><small class="${nr === hier ? 'ich' : ''}">${nr}</small><b>${n}</b></button>`).join('');
+  setzHtml($('bwLobbys'), lobbys.map(([nr, n, p], i) => `<button data-l="${nr}" class="${bwArt === nr ? 'an' : ''}" aria-label="Lobby ${nr}: ${n}${p ? ' von ' + p : ''} Spieler, Verlauf zeigen"><small class="${nr === hier ? 'ich' : ''}">${nr}</small><b>${n}</b><i style="--n:${i};--s:${n ? Math.max(1, Math.min(8, Math.round(8 * n / (p || meiste)))) : 0}"></i></button>`).join(''));
   if (lobbys.length) {
     const voll = lobbys.reduce((a, b) => b[1] > a[1] ? b : a), leer = lobbys.reduce((a, b) => b[1] < a[1] ? b : a);
-    $('bwLobText').textContent = `Am vollsten ist Lobby ${voll[0]} mit ${voll[1]}${voll[2] ? ' von ' + voll[2] : ''}, am leersten Lobby ${leer[0]} mit ${leer[1]}.${lobbys.some(l => l[0] === hier) ? ' Grün markiert ist deine Lobby.' : ''} Tipp auf eine Lobby für ihren Verlauf.`;
+    $('bwLobText').textContent = `Am vollsten ist Lobby ${voll[0]} mit ${voll[1]}${voll[2] ? ' von ' + voll[2] : ''}, am leersten Lobby ${leer[0]} mit ${leer[1]}.${lobbys.some(l => l[0] === hier) ? ' Grün markiert ist deine Lobby.' : ''} Je höher der Schnee, desto voller. Tipp auf eine Lobby für ihren Verlauf.`;
   } else $('bwLobText').textContent = 'Hier stehen die Spieler jeder Lobby, sobald der Bot einmal gezählt hat.';
 
   // Verlauf
@@ -1485,7 +2082,7 @@ function bwZeichnen() {
   });
   $('bwWas').textContent = bwArt === 'g' ? 'BedWars gesamt' : bwArt === 'l' ? 'alle Lobbys' : 'Lobby ' + bwArt;
   const werte = bwReihe(bwBereich, bwWert);
-  $('bwChart').innerHTML = bwLinienDiagramm(werte);
+  setzHtml($('bwChart'), bwLinienDiagramm(werte));
   $('bwWerte').style.display = werte.length > 1 ? '' : 'none';
   if (werte.length > 1) {
     const mx = werte.reduce((a, b) => b[1] > a[1] ? b : a), mn = werte.reduce((a, b) => b[1] < a[1] ? b : a), z = t => bwZeitText(t, bwBereich === 'r24h' ? 'r24h' : 'r30d', bwBereich !== 'r24h');
@@ -1493,18 +2090,19 @@ function bwZeichnen() {
     $('bwMax').textContent = zahl(mx[1]); $('bwMaxZ').textContent = 'Max · ' + z(mx[0]);
     $('bwMin').textContent = zahl(mn[1]); $('bwMinZ').textContent = 'Min · ' + z(mn[0]);
   }
-  $('bwTag').innerHTML = bwTagDiagramm();
+  setzHtml($('bwTag'), bwTagDiagramm());
 
   const modi = (j && j.modi || []).map(([k, v]) => [MODUSNAMEN[k.toLowerCase()] || k, v]).slice(0, 8), spiele = (j && j.spiele || []).slice(0, 12);
-  $('bwModiKarte').style.display = modi.length ? '' : 'none'; $('bwModi').innerHTML = bwBalken(modi, () => true);
-  $('bwSpieleKarte').style.display = spiele.length > 1 ? '' : 'none'; $('bwSpiele').innerHTML = bwBalken(spiele, k => /bed ?wars/i.test(k));
+  $('bwModiKarte').style.display = modi.length ? '' : 'none'; setzHtml($('bwModi'), bwBalken(modi, () => true));
+  $('bwSpieleKarte').style.display = spiele.length > 1 ? '' : 'none'; setzHtml($('bwSpiele'), bwBalken(spiele, k => /bed ?wars/i.test(k)));
 
   const letzte = bwV.slice(-8).reverse();
   $('bwListeKarte').style.display = letzte.length ? '' : 'none';
   $('bwAnzahl').textContent = bwV.length ? `${zahl(bwV.length)} seit ${new Date(bwV[0][0] * 1000).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}` : '';
   $('bwListe').innerHTML = '<tr><th>Zeit</th><th>BedWars</th><th>in Lobbys</th></tr>' + letzte.map(x => `<tr><td>${zeit(x[0], true)}</td><td>${zahl(x[1])}</td><td>${zahl(x[3])}</td></tr>`).join('');
+  schieber();
 }
-const bwArtSetzen = a => { bwArt = a; if (typeof a === 'number') bwLobby = a; bwHoverWeg(); bwZeichnen(); };
+const bwArtSetzen = a => { bwArt = a; if (typeof a === 'number') bwLobby = a; bwHoverWeg(); aufbauen('bwChart'); bwZeichnen(); };
 $('bwLobbys').onclick = e => { const b = e.target.closest('button'); if (b) bwArtSetzen(+b.dataset.l === bwArt ? 'g' : +b.dataset.l); };
 $('bwArt').onclick = e => { const a = e.target.dataset.a; if (a) bwArtSetzen(a === 'n' ? bwLobby : a); };
 document.querySelectorAll('#bwBereich button').forEach(b => {
@@ -1512,13 +2110,323 @@ document.querySelectorAll('#bwBereich button').forEach(b => {
   b.onclick = () => {
     bwBereich = b.dataset.r; speichere('mcbot-bwb', bwBereich);
     document.querySelectorAll('#bwBereich button').forEach(x => x.classList.toggle('an', x === b));
-    bwHoverWeg(); bwZeichnen(); bwAktualisieren();
+    bwHoverWeg(); aufbauen('bwChart'); bwZeichnen(); bwAktualisieren();
   };
 });
 setInterval(() => { if (!document.hidden) bwAktualisieren(); }, 30000);
 
+// ===================== Waehrend du weg warst =====================
+const WEG_AB = 20 * 60;   // erst ab 20 Min. Pause lohnt sich die Karte
+let weg = lade('mcbot-weg', null), wegMax = null;
+function besuchMerken() { if (!document.hidden) speichere('mcbot-besuch', Date.now() / 1000); }
+function wegPruefen() {
+  const zuletzt = lade('mcbot-besuch', 0), jetzt = Date.now() / 1000;
+  if (zuletzt && jetzt - zuletzt > WEG_AB) {
+    // Noch nicht weggetippt? Dann zaehlt der aeltere Zeitpunkt weiter, hoechstens 7 Tage
+    weg = { von: Math.max(weg ? weg.von : zuletzt, jetzt - MAX_ALTER), bis: jetzt };
+    speichere('mcbot-weg', weg); wegMax = null; wegSpieler();
+  }
+  besuchMerken();
+}
+async function wegSpieler() {
+  if (!weg || !fbAn()) return;
+  try {
+    const j = await (await fetch(`${fbBasis()}bedwars/zaehlung.json?orderBy=%22$key%22&startAt=%22${Math.floor(weg.von)}%22&endAt=%22${Math.ceil(weg.bis)}%22`)).json();
+    wegMax = Object.entries(j || {}).filter(([, p]) => p && p.g > 0).map(([t, p]) => ({ t: +t, g: p.g })).sort((a, b) => b.g - a.g)[0] || null;
+    wegZeichnen();
+  } catch {}
+}
+const mal = (n, eins, viele) => n + ' ' + (n === 1 ? eins : viele);
+function wegZeilen() {
+  const drin = t => t > weg.von && t <= weg.bis;
+  const h = (daten.hinweise || []).filter(m => drin(m.time)), art = k => h.filter(m => m.title === k);
+  const buecher = daten.haupt.filter(m => /Buch/i.test(m.message) && drin(m.time)), z = [];
+  const privat = art('erwaehnt').filter(m => /^Privatnachricht/.test(m.message)), sonst = art('erwaehnt').length - privat.length;
+  const namen = [...new Set(privat.map(m => (m.message.match(/(\w{2,16})(?:\s\[[^\]]*\])?:\s/g) || []).map(x => x.replace(/[^\w].*/, '')).filter(x => x !== 'Privatnachricht')[0]).filter(Boolean))];
+  if (art('mute').length) z.push(['mute', 'Chat-Bann erkannt', 'Der Bot hat sich selbst pausiert.', 'buch']);
+  if (art('geschenk').length) z.push(['geschenk', mal(art('geschenk').length, 'Geschenk', 'Geschenke'), art('geschenk')[0].message.replace(/^Geschenk! /, ''), 'buch']);
+  if (buecher.length) {
+    const ja = buecher.filter(m => /YES wurde angeklickt/.test(m.message)).length;
+    z.push(['buch', mal(buecher.length - ja > 0 ? buecher.length : ja, 'Buch', 'Bücher'), ja ? (ja === 1 ? 'YES wurde geklickt' : `${ja}-mal YES geklickt`) : 'Kein YES geklickt', 'buch']);
+  }
+  if (privat.length) z.push(['person', mal(privat.length, 'Privatnachricht', 'Privatnachrichten'), namen.length ? 'von ' + namen.slice(0, 3).join(', ') + (namen.length > 3 ? ' und anderen' : '') : '', 'chat']);
+  if (sonst) z.push(['erwaehnt', mal(sonst, 'Erwähnung', 'Erwähnungen'), 'Jemand hat deinen Namen geschrieben.', 'chat']);
+  if (art('einladung').length) z.push(['einladung', mal(art('einladung').length, 'Einladung', 'Einladungen'), art('einladung').pop().message.replace(/ to join their party.*/, ''), 'buch']);
+  if (art('verbindung').length) z.push(['verbindung', mal(art('verbindung').length, 'Verbindungsabbruch', 'Verbindungsabbrüche'), 'zuletzt um ' + uhr(art('verbindung').pop().time), 'buch']);
+  if (art('chat').length) z.push(['chat', mal(art('chat').length, 'Nachricht', 'Nachrichten') + ' nicht angekommen', '', 'buch']);
+  if (art('afk').length) z.push(['afk', mal(art('afk').length, 'Mal', 'Mal') + ' im AFK-Raum', 'zuletzt um ' + uhr(art('afk').pop().time), 'buch']);
+  if (wegMax) z.push(['statistik', wegMax.g.toLocaleString('de-DE') + ' Spieler in BedWars', 'Höchststand um ' + uhr(wegMax.t), 'bw']);
+  return z;
+}
+function wegZeichnen() {
+  const k = $('wegKarte');
+  k.hidden = !weg;
+  if (!weg) return;
+  const heute = new Date(weg.von * 1000).toDateString() === new Date().toDateString();
+  $('wegSeit').textContent = 'seit ' + (heute ? uhr(weg.von) : zeit(weg.von, true));
+  const z = wegZeilen();
+  setzHtml($('wegListe'), z.map(([a, titel, text, seite]) => {
+    const [, symbol, farbe] = a === 'statistik' ? ['', 'statistik', 'var(--blau)'] : ARTEN[a === 'person' ? 'erwaehnt' : a];
+    return `<button class="reihe" data-s="${seite}"><span class="bild" style="color:${farbe}">${bild(symbol)}</span><span><b>${esc(titel)}</b>${text ? `<small>${esc(kurz(text))}</small>` : ''}</span></button>`;
+  }).join('') || '<p class="leer" style="margin:12px 2px">Nichts passiert. Alles in Ordnung.</p>');
+}
+$('wegListe').onclick = e => { const b = e.target.closest('button'); if (b) zeigeSeite(b.dataset.s); };
+$('wegZu').onclick = () => { weg = null; speichere('mcbot-weg', null); wegZeichnen(); };
+
+// ===================== Timer =====================
+let timerArt = 'bot';
+const timerUhr = ms => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+function restText(ms) { const m = Math.max(0, Math.ceil((ms - Date.now()) / 60000)); return m >= 60 ? `noch ${Math.floor(m / 60)} Std.` + (m % 60 ? ` ${m % 60} Min.` : '') : `noch ${m} Min.`; }
+function timerZeichnen() {
+  const s = modLive(), kann = s && 'deepl' in s;   // das Feld gibt es ab Mod 1.4
+  $('timerHinweis').textContent = kann ? '' : s ? 'Timer gehen ab Mod 1.4.' : 'Timer gehen nur, wenn der Bot online ist.';
+  document.querySelectorAll('#timerWahl button, #timerStellen, #timerZeit').forEach(b => b.disabled = !kann);
+  const an = [];
+  if (s && s.timerBot) an.push(['bot', `Bot pausiert um ${timerUhr(s.timerBot)}`, restText(s.timerBot)]);
+  if (s && s.timerPc) an.push(['pc', `PC geht um ${timerUhr(s.timerPc)} aus`, s.timerPc < Date.now() ? 'wartet, weil ein Buch offen ist' : restText(s.timerPc)]);
+  setzHtml($('timerListe'), an.map(([a, titel, text]) => `<div class="reihe">${bild(a === 'pc' ? 'aus' : 'pause')}<span><b>${titel}</b><small>${text}</small></span><button class="klein" data-weg="${a}">Löschen</button></div>`).join(''));
+  $('timerListe').hidden = !an.length;
+  if (s && s.pcGehtAusUm && s.pcGehtAusUm > Date.now()) ausBis = s.pcGehtAusUm / 1000;
+}
+async function timerSenden(min, art) {
+  art = art || timerArt;
+  if (min && art === 'pc' && !await frage('PC ausschalten?', `Der PC fährt in ${min >= 60 ? (min / 60).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Std.' : min + ' Min.'} herunter. Fünf Minuten vorher sagt der Bot Bescheid. Ist ein Buch offen, wartet er.`, 'Timer stellen', true)) return;
+  const um = new Date(Date.now() + min * 60000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  sendeCmd(`timer ${art} ${min}`, !min ? 'Timer gelöscht.' : art === 'pc' ? `PC geht um ${um} aus.` : `Bot pausiert um ${um}.`);
+}
+wahl('timerArt', b => timerArt = b.dataset.a);
+$('timerWahl').onclick = e => { const b = e.target.closest('button'); if (b) timerSenden(+b.dataset.m); };
+$('timerListe').onclick = e => { const b = e.target.closest('[data-weg]'); if (b) timerSenden(0, b.dataset.weg); };
+$('timerStellen').onclick = () => {
+  const m = $('timerZeit').value.match(/^(\d\d):(\d\d)/); if (!m) { sag('Wähl erst eine Uhrzeit.'); return; }
+  const d = new Date(); d.setHours(+m[1], +m[2], 0, 0); if (d <= new Date()) d.setDate(d.getDate() + 1);
+  timerSenden(Math.max(1, Math.round((d - Date.now()) / 60000)));
+};
+
+// ===================== Ganzer Chat =====================
+let liveQ = null, liveZeilen = {}, liveKanal = 'alle', liveTimer = 0, liveMalTimer = 0, liveDa = false, liveSeit = 0;
+const KANAELE = {
+  alle: ['Alle', '', 'Nachricht oder /befehl'], party: ['Party', '/pc ', 'An deine Party'], gilde: ['Gilde', '/gc ', 'An deine Gilde'],
+  privat: ['Privat', '/r ', 'Privat antworten'], system: ['Server', null, ''],
+};
+const liveKann = () => { const s = modLive(); return s && 'deepl' in s; };
+function liveStart() {
+  if (liveQ || !fbAn() || !liveKann()) return;
+  // Die Datenbank erlaubt nur 6 Verbindungen auf einmal. Solange der ganze Chat laeuft, macht das Log Pause.
+  if (fbQuellen.log) { fbQuellen.log.close(); delete fbQuellen.log; }
+  liveZeilen = {}; liveDa = false; liveSeit = Date.now();
+  befehl('chatlive').catch(() => {});
+  liveTimer = setInterval(() => befehl('chatlive').catch(() => {}), 45000);
+  const q = liveQ = new EventSource(fbBasis() + 'chatlive.json');
+  const nehmen = (ev, neu) => {
+    let j; try { j = JSON.parse(ev.data); } catch { return; }
+    if (j.path === '/') { if (neu) liveZeilen = {}; Object.assign(liveZeilen, j.data || {}); if (j.data) liveDa = true; }
+    else liveZeilen[j.path.slice(1)] = j.data;
+    for (const k in liveZeilen) if (!liveZeilen[k]) delete liveZeilen[k];
+    clearTimeout(liveMalTimer); liveMalTimer = setTimeout(liveZeichnen, 120);
+  };
+  q.addEventListener('put', ev => nehmen(ev, true));
+  q.addEventListener('patch', ev => nehmen(ev, false));
+}
+function liveStopp() {
+  if (!liveQ) return;
+  liveQ.close(); liveQ = null; clearInterval(liveTimer);
+  befehl('chatlive aus').catch(() => {});
+  fbVerbinden();   // Log wieder dazu
+}
+function livePruefen() {
+  if (aktuelleSeite === 'live' && !document.hidden) liveStart(); else liveStopp();
+  if (!liveQ && !liveKann()) { liveZeilen = {}; liveNeuste = ''; }   // Bot weg: keine alten Zeilen zeigen, als waeren sie von jetzt
+}
+let liveNeuste = '';
+// Beim Lesen weiter unten springt nichts weg: neue Zeilen warten, bis man sie antippt oder nach oben scrollt
+function liveZeichnen(jetzt) {
+  if (aktuelleSeite !== 'live') return;
+  const wartend = liveNeuste && scrollY > 160 && jetzt !== true ? Object.keys(liveZeilen).filter(k => k > liveNeuste && (liveKanal === 'alle' || liveZeilen[k].k === liveKanal)).length : 0;
+  $('liveMehr').hidden = !wartend; $('liveMehr').textContent = mal(wartend, 'neue Nachricht', 'neue Nachrichten');
+  if (wartend) return;
+  const alle = Object.entries(liveZeilen).sort((a, b) => a[0] < b[0] ? 1 : -1).map(([id, z]) => ({ id, t: +id.slice(1) / 1000, ...z }));
+  const zeilen = liveKanal === 'alle' ? alle : alle.filter(z => z.k === liveKanal);
+  liveNeuste = alle.length ? alle[0].id : '';
+  setzHtml($('liveListe'), zeilen.map(liveHtml).join('') || `<p class="leer allein">${!fbAn() ? 'Trag erst in den Optionen Firebase ein.' : !modLive() ? 'Der Bot ist gerade nicht online.' : !liveKann() ? 'Das geht ab Mod 1.4.' : !liveDa && Date.now() - liveSeit < 8000 ? 'Lädt …' : liveKanal === 'alle' ? 'Im Chat ist gerade nichts los.' : 'Hier ist noch nichts angekommen.'}</p>`);
+  const [, vor, platz] = KANAELE[liveKanal];
+  $('liveForm').hidden = vor === null;
+  $('liveText').placeholder = platz; $('liveText').maxLength = 100 - (vor || '').length;
+}
+function liveHtml(z) {
+  if (z.k === 'system') return `<div class="systemzeile" data-id="${esc(z.id)}" data-x="${esc(z.x)}"><time>${uhr(z.t)}</time><span>${hervorheben(z.x, einst.name)}</span>${uebHtml(z.id)}</div>`;
+  const m = z.x.match(CHATZEILE);
+  const kanal = { party: 'Party', gilde: 'Gilde', privat: 'privat' }[z.k];
+  return `<div class="blase${z.u ? ' ich' : ''}" data-id="${esc(z.id)}" data-x="${esc(m ? m[4] : z.x)}"><div class="von"><b>${z.u && z.k === 'privat' ? 'an ' : ''}${esc(z.n || '')}</b>${kanal ? `<span>${kanal}</span>` : ''}<time>${uhr(z.t)}</time></div>${hervorheben(m ? m[4] : z.x, z.u ? '' : einst.name)}${uebHtml(z.id)}</div>`;
+}
+$('liveKanal').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  liveKanal = b.dataset.k; $('liveKanal').querySelectorAll('button').forEach(x => x.classList.toggle('an', x === b)); liveZeichnen(true);
+};
+$('liveMehr').onclick = () => { liveZeichnen(true); window.scrollTo({ top: 0, behavior: bewegt() ? 'smooth' : 'auto' }); };
+addEventListener('scroll', () => { if (aktuelleSeite === 'live' && scrollY <= 160 && !$('liveMehr').hidden) liveZeichnen(true); }, { passive: true });
+$('liveForm').onsubmit = async e => {
+  e.preventDefault();
+  const t = $('liveText').value.trim(); if (!t) return;
+  $('liveText').value = ''; $('liveDeutsch').hidden = true;
+  try { await befehl('chat ' + (t.startsWith('/') || t.startsWith('!') ? '' : KANAELE[liveKanal][1] || '') + t); }
+  catch { $('liveText').value = t; sag('Nicht gesendet. Prüf dein Internet.'); }
+};
+
+// ===================== Uebersetzen (DeepL, laeuft ueber den PC) =====================
+const ueb = {};   // id -> { laedt } | { text, von } | { fehler }
+function uebHtml(id) {
+  const u = ueb[id];
+  if (!u) return '';
+  if (u.laedt) return '<div class="ueb"><small>Übersetzt …</small></div>';
+  return u.fehler ? `<div class="ueb"><small>${esc(u.fehler)}</small></div>` : `<div class="ueb">${esc(u.text)}<small>übersetzt mit DeepL</small></div>`;
+}
+async function uebersetzen(text, ziel) {
+  const s = modLive();
+  if (!s) return { fehler: 'Der Bot ist gerade nicht online.' };
+  if (!('deepl' in s)) return { fehler: 'Das geht ab Mod 1.4.' };
+  if (!s.deepl) return { fehler: 'Übersetzen ist noch nicht eingerichtet. Wie das geht, steht unter Optionen, App.' };
+  const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  try {
+    await befehl(`uebersetze ${id} ${ziel} ${text.replace(/\s+/g, ' ').slice(0, 400)}`);
+    for (let i = 0; i < 24; i++) {
+      await new Promise(f => setTimeout(f, 500));
+      const j = await (await fetch(`${fbBasis()}uebersetzt/${id}.json`)).json();
+      if (j) return j;
+    }
+    return { fehler: 'Keine Antwort vom Bot.' };
+  } catch { return { fehler: 'Nicht gesendet. Prüf dein Internet.' }; }
+}
+async function zeileUebersetzen(e, neu) {
+  const z = e.target.closest('[data-x]'); if (!z || String(getSelection())) return;
+  const id = z.dataset.id;
+  if (ueb[id] && !ueb[id].fehler) { if (!ueb[id].laedt) { delete ueb[id]; neu(); } return; }
+  ueb[id] = { laedt: true }; neu();
+  ueb[id] = await uebersetzen(z.dataset.x, 'DE'); neu();
+}
+$('liveListe').onclick = e => zeileUebersetzen(e, () => liveZeichnen(true));
+$('chatListe').onclick = e => zeileUebersetzen(e, zeichneAlles);
+$('liveEnglisch').onclick = async () => {
+  const t = $('liveText').value.trim(); if (!t) { sag('Schreib erst etwas auf Deutsch.'); return; }
+  $('liveEnglisch').disabled = true;
+  const u = await uebersetzen(t, 'EN');
+  $('liveEnglisch').disabled = false;
+  if (u.fehler) { sag(u.fehler, 6000); return; }
+  $('liveText').value = u.text.slice(0, $('liveText').maxLength);
+  $('liveDeutsch').hidden = false; $('liveDeutsch').querySelector('span').textContent = t;
+};
+$('liveZurueck').onclick = () => { $('liveText').value = $('liveDeutsch').querySelector('span').textContent; $('liveDeutsch').hidden = true; };
+
+// ===================== Mitteilungen und Ruhezeit =====================
+const PUSHARTEN = {
+  buch: 'Bücher', geschenk: 'Geschenke', privat: 'Privatnachrichten', einladung: 'Einladungen', erwaehnt: 'Dein Name im Chat', mute: 'Chat-Bann',
+  verbindung: 'Verbindung getrennt', afk: 'AFK-Raum', chat: 'Nachricht nicht angekommen', alarm: 'Viel los in BedWars', timer: 'Timer',
+};
+let pushKey = null, pushAbo = null, pushSagt = '';
+const pushGeht = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64zuBytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const bytesZuB64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function pushEintragen(abo) {
+  const j = abo.toJSON(), h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(j.endpoint));
+  const id = [...new Uint8Array(h)].slice(0, 10).map(b => b.toString(16).padStart(2, '0')).join('');
+  const r = await fetch(`${fbBasis()}push/abos/${id}.json`, { method: 'PUT', body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, t: { '.sv': 'timestamp' } }) });
+  if (!r.ok) throw new Error(r.status);
+  speichere('mcbot-push', id);
+}
+async function pushLaden() {
+  if (!fbAn()) return pushZeichnen();
+  try { pushKey = await (await fetch(fbBasis() + 'push/schluessel.json')).json(); } catch {}
+  if (pushGeht()) try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    pushAbo = reg ? await reg.pushManager.getSubscription() : null;
+    // Hat der Bot einen neuen Schluessel, gilt die alte Anmeldung nicht mehr
+    if (pushAbo && pushKey && pushAbo.options.applicationServerKey && bytesZuB64(pushAbo.options.applicationServerKey) !== pushKey) { await pushAbo.unsubscribe(); pushAbo = null; }
+    if (pushAbo && lade('mcbot-push', '')) await pushEintragen(pushAbo);
+  } catch {}
+  pushZeichnen();
+}
+async function pushAn() {
+  // Erst fragen, ohne vorher zu warten: iOS erlaubt das nur direkt nach dem Antippen
+  if (await Notification.requestPermission() !== 'granted') { pushZeichnen(); return; }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    pushAbo = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64zuBytes(pushKey) });
+    await pushEintragen(pushAbo);
+    await befehl('pushtest');
+    pushSagt = 'Eingeschaltet. Gleich kommt eine Test-Mitteilung.';
+  } catch (e) { pushSagt = 'Das hat nicht geklappt (' + (e.name || 'Fehler') + '). Versuch es gleich nochmal.'; }
+  pushZeichnen();
+}
+async function pushAus() {
+  const id = lade('mcbot-push', '');
+  try { if (pushAbo) await pushAbo.unsubscribe(); if (id) await fetch(`${fbBasis()}push/abos/${id}.json`, { method: 'DELETE' }); befehl('pushtest').catch(() => {}); } catch {}
+  pushAbo = null; speichere('mcbot-push', ''); pushSagt = 'Auf diesem Handy ausgeschaltet.'; pushZeichnen();
+}
+const listeAus = k => String((reglerWerte && k in reglerWerte ? reglerWerte[k] : reglerStd && reglerStd[k]) || '').split(',').filter(Boolean);
+const wertAus = k => reglerWerte && k in reglerWerte ? reglerWerte[k] : reglerStd ? reglerStd[k] : undefined;
+const alsUhr = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+function wertSetzen(k, v) { reglerWerte[k] = v; reglerOffen[k] = v; clearTimeout(reglerTimer); reglerTimer = setTimeout(reglerSenden, 500); pushZeichnen(); }
+function pushZeichnen() {
+  if (aktuelleSeite !== 'push') return;
+  const an = !!pushAbo && pushGeht() && Notification.permission === 'granted', app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  $('pushText').textContent = !fbAn() ? 'Trag erst unter „App“ deine Verbindung ein.'
+    : an ? 'An. Der Bot schickt Mitteilungen direkt an dieses Handy.'
+    : !pushGeht() ? (app ? 'Dieses Handy unterstützt das nicht.' : 'Das geht nur, wenn du die App über das Symbol auf deinem Home-Bildschirm öffnest.')
+    : Notification.permission === 'denied' ? 'Du hast Mitteilungen abgelehnt. Erlauben kannst du sie in den iPhone-Einstellungen unter Mitteilungen, MC Bot.'
+    : !pushKey ? 'Dafür muss Minecraft einmal mit Mod 1.4 gestartet sein.' : 'Aus. Mit einem Tipp kommen Meldungen direkt aus dieser App, mit Zahl am Symbol.';
+  $('pushAnBtn').hidden = an || !fbAn() || !pushGeht() || !pushKey || Notification.permission === 'denied';
+  $('pushTest').hidden = $('pushAusBtn').hidden = !an;
+  $('pushHinweis').textContent = pushSagt;
+  const da = !!(reglerStd && 'PushArten' in reglerStd);
+  $('pushRest').hidden = !da; $('pushFehlt').hidden = da || !reglerStd;
+  if (!da) return;
+  const arten = listeAus('PushArten'), ruhe = listeAus('RuheArten');
+  // Einmal bauen und danach nur umstellen, sonst gleiten die Schalter nicht
+  setzHtml($('pushArten'), Object.entries(PUSHARTEN).map(([k, name]) => `<label class="regler"><span>${name}</span><input type="checkbox" role="switch" data-art="${k}"><span class="schalter"></span></label>`).join(''));
+  $('pushArten').querySelectorAll('input').forEach(i => i.checked = arten.includes(i.dataset.art));
+  $('barkAn').checked = !!wertAus('BarkAn');
+  $('ruheAn').checked = !!wertAus('RuheAn'); $('ruheMehr').hidden = !wertAus('RuheAn');
+  if (document.activeElement !== $('ruheVon')) $('ruheVon').value = alsUhr(wertAus('RuheVonMin'));
+  if (document.activeElement !== $('ruheBis')) $('ruheBis').value = alsUhr(wertAus('RuheBisMin'));
+  setzHtml($('ruheArten'), Object.entries(PUSHARTEN).map(([k, name]) => `<button type="button" data-art="${k}">${name}</button>`).join(''));
+  $('ruheArten').querySelectorAll('button').forEach(b => { b.classList.toggle('an', ruhe.includes(b.dataset.art)); b.setAttribute('aria-pressed', ruhe.includes(b.dataset.art)); });
+  const ab = +wertAus('AlarmSpielerAb') || 0;
+  $('alarmAn').checked = ab > 0; $('alarmMehr').hidden = !ab;
+  if (ab) { $('alarmZahl').textContent = ab.toLocaleString('de-DE') + ' Spieler'; $('alarmRegler').value = ab; $('alarmRegler').style.setProperty('--p', 100 * (ab - 500) / 29500 + '%'); }
+}
+const umschalten = (k, art) => { const l = listeAus(k); wertSetzen(k, Object.keys(PUSHARTEN).filter(x => x === art ? !l.includes(x) : l.includes(x)).join(',')); };
+$('pushAnBtn').onclick = pushAn; $('pushAusBtn').onclick = pushAus;
+$('pushTest').onclick = async () => { try { await befehl('pushtest'); pushSagt = modLive() ? 'Test-Mitteilung ist unterwegs.' : 'Der Bot ist gerade nicht online.'; } catch { pushSagt = 'Nicht gesendet. Prüf dein Internet.'; } pushZeichnen(); };
+$('pushArten').onchange = e => umschalten('PushArten', e.target.dataset.art);
+$('ruheArten').onclick = e => { const b = e.target.closest('button'); if (b) umschalten('RuheArten', b.dataset.art); };
+$('barkAn').onchange = e => wertSetzen('BarkAn', e.target.checked);
+$('ruheAn').onchange = e => wertSetzen('RuheAn', e.target.checked);
+for (const [id, k] of [['ruheVon', 'RuheVonMin'], ['ruheBis', 'RuheBisMin']]) $(id).onchange = e => { const m = e.target.value.match(/^(\d\d):(\d\d)/); if (m) wertSetzen(k, m[1] * 60 + +m[2]); };
+$('alarmAn').onchange = e => wertSetzen('AlarmSpielerAb', e.target.checked ? 5000 : 0);
+$('alarmRegler').oninput = e => wertSetzen('AlarmSpielerAb', +e.target.value);
+
+// Alles gesehen: Zahl am Symbol und alte Mitteilungen weg
+async function zahlWeg() {
+  try {
+    if (navigator.clearAppBadge) await navigator.clearAppBadge();
+    if ('caches' in window) await caches.delete('mcbot-zahl');
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg && reg.getNotifications) for (const n of await reg.getNotifications()) n.close();
+  } catch {}
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && REIHENFOLGE.includes(e.data.seite)) zeigeSeite(e.data.seite); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) speichere('mcbot-besuch', Date.now() / 1000); else { wegPruefen(); zahlWeg(); wegZeichnen(); }
+  livePruefen();
+});
+setInterval(besuchMerken, 30000);
+setInterval(() => { if (aktuelleSeite === 'home') timerZeichnen(); }, 15000);
+wegPruefen(); if (weg) wegSpieler(); zahlWeg(); pushLaden();
+
 // ===================== Start =====================
-zeigeSeite(einst.thema || fbAn() ? lade('mcbot-seite', 'home') : 'app');
+winterSetzen();
+const ausMitteilung = location.hash.slice(1); if (ausMitteilung) history.replaceState(null, '', location.pathname);
+zeigeSeite(!(einst.thema || fbAn()) ? 'app' : REIHENFOLGE.includes(ausMitteilung) ? ausMitteilung : lade('mcbot-seite', 'home'));
 aktualisieren();
 setInterval(() => { if (!document.hidden) aktualisieren(); }, 30000);
 setInterval(zeichneAlles, 15000);

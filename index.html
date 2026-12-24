@@ -91,6 +91,13 @@ label.einst{display:block;color:var(--grau);font-size:13px;margin:12px 0 6px}
 .regler.schalter input{width:22px;height:22px;accent-color:var(--gruen)}
 .gruppe{margin:16px 0 2px;font-weight:700;color:var(--grau);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
 .knopfklein{background:var(--karte2);color:var(--text);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;font-size:14px;font-family:inherit;margin-top:10px}
+.lobbys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.lobbys button{background:var(--karte2);color:var(--text);border:1px solid var(--rand);border-radius:10px;padding:12px 0;font-size:16px;font-weight:700;font-family:inherit}
+.lobbys button:active{opacity:.7}
+.offen{border-color:var(--gelb)}
+.offen p{margin:0;white-space:pre-line;word-break:break-word;font-size:15px}
+.warnung{background:#f2b54422;color:var(--gelb);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+.lobbys button.an{border-color:var(--gruen);color:var(--gruen)}
 </style>
 </head>
 <body>
@@ -113,6 +120,26 @@ label.einst{display:block;color:var(--grau);font-size:13px;margin:12px 0 6px}
       <button style="background:#46557f;font-size:16px" data-cmd="neustart">↻ Bot neu starten</button>
     </div>
     <div class="hinweis" id="cmdHinweis"></div>
+
+    <div class="karte offen" id="buchKarte" style="display:none">
+      <h2>📖 Buch ist offen</h2>
+      <p id="buchText"></p>
+      <div class="knoepfe" id="buchKnoepfe">
+        <button id="buchJa" style="background:var(--gruen)">YES</button>
+        <button id="buchNein" style="background:var(--rot)">NO</button>
+      </div>
+    </div>
+
+    <div class="karte">
+      <h2>Lobby &amp; Buch <small id="modOrt">nur mit der Mod</small></h2>
+      <button id="btnVerbinden" class="knopfklein" style="display:none;width:100%;margin:0 0 10px;color:var(--gelb)">🔌 Mit Hypixel verbinden</button>
+      <div class="knoepfe" style="margin-top:0">
+        <button id="btnLobby" style="background:var(--blau);font-size:16px">Nächste Lobby</button>
+        <button id="btnYes" style="background:#2f6f4f;font-size:16px">📖 YES klicken</button>
+      </div>
+      <div class="lobbys" id="lobbyWahl"></div>
+      <div class="hinweis" id="modHinweis" aria-live="polite"></div>
+    </div>
 
     <div class="karte">
       <h2>PC <small id="pcStatus"></small></h2>
@@ -149,7 +176,7 @@ label.einst{display:block;color:var(--grau);font-size:13px;margin:12px 0 6px}
     </div>
 
     <div class="karte diagramm">
-      <h2>Felder <small>wie oft besucht</small></h2>
+      <h2>Lobbys <small>wie oft besucht</small></h2>
       <div id="chartFelder"></div>
     </div>
 
@@ -167,7 +194,8 @@ label.einst{display:block;color:var(--grau);font-size:13px;margin:12px 0 6px}
         <button data-f="" class="an">Alles</button>
         <button data-f="Sende">Nachrichten</button>
         <button data-f="Feldwechsel">Feldwechsel</button>
-        <button data-f="Druecke">W/S</button>
+        <button data-f="Lobby">Lobby</button>
+        <button data-f="Buch">Buch</button>
         <button data-f="Pause">Pausen</button>
         <button data-f="Befehl">Befehle</button>
         <button data-f="Statistik">Statistik</button>
@@ -199,7 +227,7 @@ label.einst{display:block;color:var(--grau);font-size:13px;margin:12px 0 6px}
     </div>
     <div class="karte"><h2>Chat <small>Nachrichten an/von dir</small></h2>
       <div id="chatListe"></div>
-      <p class="leer" style="margin-top:10px">Der Bot liest den Chat per Texterkennung vom Bildschirm – nicht jede Zeile wird perfekt erkannt.</p>
+      <p class="leer" style="margin-top:10px">Hier stehen Nachrichten an dich und Zeilen mit deinem Namen.</p>
     </div>
   </section>
 
@@ -207,7 +235,7 @@ label.einst{display:block;color:var(--grau);font-size:13px;margin:12px 0 6px}
   <section class="seite" id="s-buch">
     <div class="karte">
       <h2>Hinweise <small id="hinweisAnzahl"></small></h2>
-      <div class="filter" id="hinweisFilter"><button data-f="" class="an">Alle</button><button data-f="mute">Mute</button><button data-f="erwaehnt">Erwähnt</button><button data-f="chat">Nicht im Chat</button><button data-f="buch">Bücher</button></div>
+      <div class="filter" id="hinweisFilter"><button data-f="" class="an">Alle</button><button data-f="mute">Mute</button><button data-f="erwaehnt">Erwähnt</button><button data-f="chat">Nicht im Chat</button><button data-f="buch">Bücher</button><button data-f="geschenk">Geschenk</button><button data-f="verbindung">Verbindung</button><button data-f="einladung">Einladung</button><button data-f="afk">AFK</button></div>
       <div id="hinweisListe" style="margin-top:8px"></div>
     </div>
     <div class="karte"><h2>Bücher <small id="buchAnzahl"></small></h2><div id="buchListe"></div></div>
@@ -220,6 +248,7 @@ label.einst{display:block;color:var(--grau);font-size:13px;margin:12px 0 6px}
       <h2>BedWars live <small id="bwStand"></small></h2>
       <div class="held" id="bwJetzt">–<small>Spieler</small></div>
       <div class="unter" id="bwUnter">Lädt …</div>
+      <div class="warnung" id="bwWarnung" style="display:none"></div>
     </div>
     <div class="karte diagramm">
       <h2>Verlauf <div class="seg" id="bwBereich"><button data-r="r24h" class="an">24h</button><button data-r="r7d">Woche</button><button data-r="r30d">Monat</button><button data-r="rall">Alles</button></div></h2>
@@ -301,6 +330,7 @@ let zeichnenTimer = 0;
 function baldZeichnen() { clearTimeout(zeichnenTimer); zeichnenTimer = setTimeout(zeichneAlles, 250); }
 const FB_PFADE = { log: 'log', chat: 'chat', meldungen: 'haupt', hinweise: 'hinweise' };
 let letzteNeue = [];
+const ALARME = { mute: '🔇 Chat-Bann (Mute) erkannt!', geschenk: '🎁 Du hast ein Geschenk bekommen!', verbindung: '🔌 Verbindung zu Hypixel getrennt!' };
 
 function fbEintraegeAufnehmen(pfad, eintraege) {
   const k = FB_PFADE[pfad];
@@ -352,7 +382,7 @@ function fbVerbinden() {
       else if (j.data && /^\/[^/]+$/.test(j.path)) liste.push(Object.assign({ id: j.path.slice(1) }, j.data));
       const neu = fbEintraegeAufnehmen(pfad, liste);
       if (pfad === 'meldungen' && neu && !fbErster[pfad]) buchAlarm();
-      if (pfad === 'hinweise' && !fbErster[pfad] && letzteNeue.some(m => m.title === 'mute')) alarm('🔇 Chat-Bann (Mute) erkannt!');
+      if (pfad === 'hinweise' && !fbErster[pfad]) for (const m of letzteNeue) if (ALARME[m.title]) alarm(ALARME[m.title]);
       fbErster[pfad] = false;
       baldZeichnen();
     };
@@ -472,6 +502,8 @@ function zeichneAlles() {
     else if (s.beendet) setStatus('Bot beendet', 'var(--rot)');
     else if (alt > 20) setStatus(alt < 3600 ? `Offline · ${Math.round(alt / 60)} Min` : 'Offline', 'var(--rot)');
     else if (s.zustand === 'pause' && s.laeuft) setStatus('In Pause bis ' + s.pauseBis, 'var(--gelb)');
+    else if (s.mod && !s.welt) setStatus('Nicht im Spiel', 'var(--gelb)');
+    else if (s.afk) setStatus('Im AFK-Raum', 'var(--gelb)');
     else if (!s.laeuft) setStatus('Pausiert', 'var(--gelb)');
     else setStatus(s.feld > 0 ? `Online · Feld ${s.feld}` : 'Online', 'var(--gruen)');
   }
@@ -520,9 +552,10 @@ function zeichneAlles() {
   $('chartAktiv').innerHTML = balken(labels, [nachr, lob], ['var(--gruen)', 'var(--blau)']);
 
   // --- Diagramm Felder ---
-  const felder = new Array(8).fill(0);
-  for (const z of zeilen) { const m = z.text.match(/^Feldwechsel.*Feld (\d)/); if (m) felder[+m[1] - 1]++; }
-  $('chartFelder').innerHTML = felder.some(x => x) ? balken(felder.map((_, i) => 'F' + (i + 1)), [felder], ['var(--lila)'], true) : '<p class="leer">Noch keine Feldwechsel.</p>';
+  const besucht = zeilen.map(z => z.text.match(/^Feldwechsel: (?:Feld|Lobby) (\d+)/)).filter(Boolean).map(m => +m[1]).filter(n => n >= 1 && n <= 40);
+  const felder = new Array(Math.max(8, ...besucht)).fill(0);
+  for (const n of besucht) felder[n - 1]++;
+  $('chartFelder').innerHTML = felder.some(x => x) ? balken(felder.map((_, i) => String(i + 1)), [felder], ['var(--lila)'], true) : '<p class="leer">Noch keine Lobby-Wechsel.</p>';
 
   // --- PC-Status aus dem Log ---
   for (const z of zeilen) {
@@ -533,6 +566,8 @@ function zeichneAlles() {
   }
   if (fbAn() && fbStatus && Date.now() / 1000 - fbStatus.t / 1000 < 60 && Date.now() > sparGesetzt + 15000) sparAn = !!fbStatus.spar;
   pcKnoepfe();
+
+  modAntwort(zeilen);
 
   // --- Kurz-Log ---
   $('kurzLog').innerHTML = zeilen.slice(-8).reverse().map(z => zeileHtml(z)).join('') || '<p class="leer">Noch keine Einträge. Läuft der Bot?</p>';
@@ -569,7 +604,7 @@ function zeichneAlles() {
   $('chartBuch').innerHTML = balken(tage.map(d => d.toLocaleDateString('de-DE', { weekday: 'short' })), [proTag], ['var(--gelb)'], true);
 
   // --- Hinweise (Mute, Nachricht nicht im Chat, Bücher) ---
-  const SYMBOL = { mute: '🔇', chat: '⚠️', buch: '📖', erwaehnt: '💬' };
+  const SYMBOL = { mute: '🔇', chat: '⚠️', buch: '📖', erwaehnt: '💬', geschenk: '🎁', verbindung: '🔌', einladung: '✉️', afk: '💤' };
   const alleHinweise = (daten.hinweise || []).map(m => ({ time: m.time, art: m.title || 'chat', text: m.message }))
     .concat(buecher.map(b => ({ time: b.time, art: 'buch', text: b.message })))
     .sort((a, b) => b.time - a.time);
@@ -639,6 +674,59 @@ document.querySelectorAll('[data-cmd]').forEach(btn => btn.onclick = async () =>
     setTimeout(aktualisieren, cmd === 'status' ? 8000 : 30000);
   } catch { $('cmdHinweis').textContent = 'Senden fehlgeschlagen – Internet?'; }
 });
+
+// ===================== Lobby & Buch (Mod) =====================
+let modWartet = null;   // { ab: Anzahl Log-Zeilen beim Tippen, bis: Zeitpunkt } - danach kommt die Antwort der Mod im Log
+let lobbyKnoepfe = 0;
+function lobbysZeichnen(n) {
+  n = Math.min(40, Math.max(8, n || 0));
+  if (n === lobbyKnoepfe) return;
+  lobbyKnoepfe = n;
+  $('lobbyWahl').innerHTML = [...Array(n)].map((_, i) => `<button data-n="${i + 1}" aria-label="Lobby ${i + 1}">${i + 1}</button>`).join('');
+}
+lobbysZeichnen(lade('mcbot-lobbymax', 8));
+// Status der Mod, solange er frisch ist (sonst null)
+const modLive = () => fbAn() && fbStatus && fbStatus.mod && !fbStatus.beendet && Date.now() - fbStatus.t < 20000 ? fbStatus : null;
+function modZeichnen() {
+  const s = modLive(), b = s && s.buch;
+  $('buchKarte').style.display = b ? 'block' : 'none';
+  if (b) {
+    $('buchText').textContent = String(b.text || '');
+    $('buchJa').style.display = b.ja ? '' : 'none';
+    $('buchNein').style.display = b.nein ? '' : 'none';
+    $('buchKnoepfe').style.display = b.ja || b.nein ? '' : 'none';
+  }
+  $('btnVerbinden').style.display = s && !s.welt ? 'block' : 'none';
+  $('modOrt').textContent = !s ? 'nur mit der Mod' : !s.welt ? 'nicht verbunden' : !s.hypixel ? 'nicht auf Hypixel' : [s.afk ? 'AFK-Raum' : s.ort, s.feld > 0 ? 'Lobby ' + s.feld : ''].filter(Boolean).join(' · ') || 'Hypixel';
+  if (s && s.lobbyMax > 0) { lobbysZeichnen(s.lobbyMax); speichere('mcbot-lobbymax', s.lobbyMax); }
+}
+async function modBefehl(cmd, text) {
+  if (!fbAn()) { $('modHinweis').textContent = 'Erst in den Optionen Firebase eintragen.'; return; }
+  modWartet = { ab: logZeilen().length, bis: Date.now() + 25000 };
+  $('modHinweis').textContent = text;
+  try { await befehl(cmd); } catch { modWartet = null; $('modHinweis').textContent = 'Senden fehlgeschlagen – Internet?'; }
+}
+function modAntwort(zeilen) {
+  modZeichnen();
+  const hier = fbStatus && !fbStatus.beendet ? fbStatus.feld : 0;
+  $('lobbyWahl').querySelectorAll('button').forEach(b => b.classList.toggle('an', +b.dataset.n === hier));
+  if (!modWartet) return;
+  const antwort = zeilen.slice(modWartet.ab).filter(z => /^(Feldwechsel|Lobby|Buch|Verbind|!!!!! Buch)/.test(z.text)).pop();
+  if (antwort) { $('modHinweis').textContent = antwort.text.replace(/^!+ | !+$/g, ''); if (!/^Buch: klicke/.test(antwort.text)) modWartet = null; }
+  else if (Date.now() > modWartet.bis) { modWartet = null; $('modHinweis').textContent = 'Keine Antwort – läuft Minecraft mit der Mod?'; }
+}
+$('btnLobby').onclick = () => modBefehl('lobby', 'Wechsle in die nächste Lobby …');
+$('lobbyWahl').onclick = e => { const n = e.target.dataset.n; if (n) modBefehl('lobby ' + n, `Wechsle in Lobby ${n} …`); };
+const kurz = t => t.length > 300 ? t.slice(0, 300) + ' …' : t;
+function ja() {
+  const s = modLive(), text = s && s.buch ? String(s.buch.text || '') : '';
+  // Ein Geschenk geht ohne Rueckfrage, alles andere (z.B. ein Kauf) erst nach einem Blick auf den Text
+  if ((/gift|geschenk/i.test(text) && !/buy|purchase|cost|gold|gems|kauf/i.test(text)) || confirm(text ? 'Wirklich YES?\n\n' + kurz(text) : 'YES im offenen Buch anklicken?')) modBefehl('yes', 'Klicke YES …');
+}
+$('btnYes').onclick = () => { const s = modLive(); if (s && !s.buch) $('modHinweis').textContent = 'Gerade ist kein Buch offen.'; else ja(); };
+$('buchJa').onclick = ja;
+$('buchNein').onclick = () => modBefehl('no', 'Klicke NO …');
+$('btnVerbinden').onclick = () => modBefehl('verbinden', 'Verbinde mit Hypixel …');
 
 // ===================== PC: Energie sparen / ausschalten =====================
 let sparAn = false, ausBis = 0, sparGesetzt = 0;
@@ -768,6 +856,13 @@ const REGLER = [
   { k: 'MenueMinGleich', l: 'Menü-Erkennung: Mindest-Übereinstimmung', min: 0.5, max: 1, step: 0.01, fakt: 0.01, e: '%' },
   { k: 'MenueMaxOffenSek', l: 'Menü automatisch schließen nach', min: 5, max: 120, step: 1, e: 's' },
 ];
+// Diese Regler benutzt die Mod. Die uebrigen gehoeren zum alten Bot.
+const MOD_REGLER = ['JoinErkennung', 'JoinPauseMinMs', 'BuchJaKlicken', 'BuchPausiertBot', 'BuchKlickWarteMinMs', 'ScreenshotAlleMinuten'];
+function reglerSichtbar() {
+  if (!fbStatus || !fbStatus.mod) return REGLER;
+  const l = REGLER.filter(r => r.g || MOD_REGLER.includes(r.k));
+  return l.filter((r, i) => !r.g || (l[i + 1] && !l[i + 1].g));
+}
 let reglerStd = null, reglerWerte = {}, reglerOffen = {}, reglerTimer = 0;
 const reglerText = (r, v) => r.e === '%' ? Math.round(v * 100) + ' %' : (r.fakt ? (v / r.fakt).toLocaleString('de-DE', { maximumFractionDigits: 2 }) : v) + (r.e ? ' ' + r.e : '');
 async function reglerLaden() {
@@ -780,7 +875,7 @@ async function reglerLaden() {
   reglerZeichnen();
 }
 function reglerZeichnen() {
-  $('reglerListe').innerHTML = REGLER.map(r => {
+  $('reglerListe').innerHTML = reglerSichtbar().map(r => {
     if (r.g) return `<div class="gruppe">${r.g}</div>`;
     const std = reglerStd[r.k], v = r.k in reglerWerte ? reglerWerte[r.k] : std, anders = String(v) !== String(std);
     if (r.b) return `<label class="regler schalter"><span>${r.l}${anders ? ' <b style="color:var(--gelb)">•</b>' : ''}</span><input type="checkbox" data-k="${r.k}" ${v ? 'checked' : ''}></label>`;
@@ -987,6 +1082,8 @@ function bwZeichnen() {
     $('bwJetzt').innerHTML = `${zahl(live.bw)}<small>Spieler</small>`;
     const alt = Math.round((Date.now() - live.t) / 60000);
     $('bwStand').textContent = alt < 1 ? 'gerade eben' : alt < 90 ? `vor ${alt} Min` : 'Stand ' + zeit(live.t / 1000, true);
+    $('bwWarnung').style.display = alt > 120 ? 'block' : 'none';
+    $('bwWarnung').textContent = 'Diese Zahlen sind alt: Der Sammler auf GitHub liefert seit ' + zeit(live.t / 1000, true) + ' Uhr nichts mehr.';
     let unter = `${(100 * live.bw / live.total).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % von ${zahl(live.total)} auf Hypixel`;
     const p24 = bwPunkte('r24h').filter(x => x[1] != null);
     if (p24.length > 2 && Date.now() / 1000 - p24[0][0] > 20 * 3600) {

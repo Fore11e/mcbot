@@ -77,7 +77,7 @@ h2 a,h2 button.link{font-size:14px;font-weight:600;color:var(--blau);min-height:
 .knopf.haupt{background:var(--text);color:#15161a}
 .knopf.gut{background:var(--gruen);color:#06210f}
 .knopf.weg{background:var(--rot);color:#2a0704}
-.knopf:disabled{opacity:.45;cursor:default}
+button:disabled{opacity:.45;cursor:default}
 .zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .steuer{display:grid;gap:10px;margin-top:14px}
 #haupt{display:flex;gap:10px}
@@ -95,9 +95,8 @@ h2 a,h2 button.link{font-size:14px;font-weight:600;color:var(--blau);min-height:
 .offen{background:var(--papier);color:var(--tinte);border-radius:6px;padding:18px 18px 16px;margin-top:14px;box-shadow:inset 0 0 0 3px #d9c69c}
 .offen h2{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:#7a6239;margin-bottom:8px}
 .offen p{font-size:19px;line-height:1.35;font-weight:550;white-space:pre-line;overflow-wrap:anywhere}
-.offen .zwei{margin-top:16px}
-.offen .knopf{border-radius:6px;color:#fff;font-weight:750}
-#buchJa{background:#1f7d45}#buchNein{background:#b3362b}
+.offen .knopf{margin-top:16px;width:100%;border-radius:6px;color:#fff;font-weight:750}
+#buchJa{background:#1f7d45}
 
 /* ---- Lobbys ---- */
 .lobbys{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:10px}
@@ -282,7 +281,7 @@ dialog .knopf:first-child{background:#363b45}
       <div class="offen" id="buchKarte" style="display:none">
         <h2><svg class="i"><use href="#i-buch"/></svg>Ein Buch ist offen</h2>
         <p id="buchText"></p>
-        <div class="zwei" id="buchKnoepfe"><button class="knopf" id="buchJa">YES</button><button class="knopf" id="buchNein">NO</button></div>
+        <button class="knopf" id="buchJa">YES</button>
       </div>
 
       <div class="steuer">
@@ -292,7 +291,7 @@ dialog .knopf:first-child{background:#363b45}
         </div>
         <button class="knopf" id="btnVerbinden" style="display:none"><svg class="i"><use href="#i-stecker"/></svg>Mit Hypixel verbinden</button>
         <div class="werkzeug">
-          <button data-cmd="esc"><svg class="i"><use href="#i-esc"/></svg>ESC</button>
+          <button data-cmd="esc" id="btnEsc"><svg class="i"><use href="#i-esc"/></svg>ESC</button>
           <button data-cmd="status"><svg class="i"><use href="#i-puls"/></svg>Status</button>
           <button data-cmd="neustart"><svg class="i"><use href="#i-neu"/></svg>Neustart</button>
           <button data-cmd="stop" class="rot"><svg class="i"><use href="#i-stop"/></svg>Beenden</button>
@@ -984,13 +983,14 @@ function modZeichnen() {
   if (b) {
     $('buchText').textContent = String(b.text || '');
     $('buchJa').style.display = b.ja ? '' : 'none';
-    $('buchNein').style.display = b.nein ? '' : 'none';
-    $('buchKnoepfe').style.display = b.ja || b.nein ? '' : 'none';
   }
+  // Ein offenes Buch darf nichts schliessen: ESC und Lobby-Wechsel sind so lange gesperrt, NO gibt es gar nicht
+  $('btnEsc').disabled = $('btnLobby').disabled = !!b;
+  $('lobbyWahl').querySelectorAll('button').forEach(k => k.disabled = !!b);
   $('btnYesText').textContent = s && !b ? 'Kein Buch' : 'YES klicken';
   $('btnYes').disabled = !!s && !b;
   $('btnVerbinden').style.display = s && !s.welt ? '' : 'none';
-  $('modOrt').textContent = !s ? 'nur mit der Mod' : !s.welt ? 'nicht verbunden' : !s.hypixel ? 'nicht auf Hypixel' : s.feld > 0 ? 'du bist in ' + s.feld : '';
+  $('modOrt').textContent = !s ? 'nur mit der Mod' : b ? 'gesperrt, Buch ist offen' : !s.welt ? 'nicht verbunden' : !s.hypixel ? 'nicht auf Hypixel' : s.feld > 0 ? 'du bist in ' + s.feld : '';
   if (s && s.lobbyMax > 0) { lobbysZeichnen(s.lobbyMax); speichere('mcbot-lobbymax', s.lobbyMax); }
 }
 async function modBefehl(cmd, text) {
@@ -1019,7 +1019,6 @@ async function ja() {
 }
 $('btnYes').onclick = ja;
 $('buchJa').onclick = ja;
-$('buchNein').onclick = () => modBefehl('no', 'Klicke NO …');
 $('btnVerbinden').onclick = () => { sag('Verbinde mit Hypixel …'); modBefehl('verbinden', 'Verbinde mit Hypixel …'); };
 
 // ===================== PC: Energie sparen / ausschalten =====================

@@ -37,6 +37,8 @@ header .zeile1{display:flex;align-items:center;justify-content:space-between;gap
 header h1{font-size:32px;line-height:1.1;font-weight:750;letter-spacing:-.025em}
 body[data-s=home] header{display:none}
 .pill{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--grau);white-space:nowrap}
+.pill span:last-child{overflow:hidden;text-overflow:ellipsis}
+header h1,.dot{flex:none}
 .dot{width:9px;height:9px;background:var(--z)}
 body{--z:var(--grau)}body[data-z=an]{--z:var(--gruen)}body[data-z=pause]{--z:var(--gelb)}body[data-z=aus]{--z:var(--rot)}
 .seg{display:flex;background:var(--karte);border-radius:11px;padding:3px;gap:2px}
@@ -177,6 +179,19 @@ input:focus{outline:0;border-color:var(--blau)}
 .spiel .bar{height:10px;border-radius:0 4px 4px 0;background:#5b616d}
 .spiel.bw .bar{background:var(--reihe1)}
 .spiel span:last-child{text-align:right;color:var(--grau);font-variant-numeric:tabular-nums}
+
+/* ---- Lobby-Zahlen ---- */
+.lobzahl{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.lobzahl:empty{display:none}
+.lobzahl button{height:62px;border-radius:10px;display:grid;align-content:center;justify-items:center;gap:1px;background:linear-gradient(to top,#2f5796 var(--v),transparent var(--v)) var(--karte2)}
+.lobzahl small{min-width:20px;padding:0 4px;border-radius:5px;font-size:12.5px;line-height:17px;font-weight:600;color:#c3c9d4;font-variant-numeric:tabular-nums}
+.lobzahl small.ich{background:var(--gruen);color:#06210f}
+.lobzahl b{font-size:19px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+.lobzahl button.an{outline:2px solid var(--text);outline-offset:1px}
+table.zaehl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.zaehl th{color:var(--grau);font-size:13px;font-weight:500;text-align:right;padding:0 0 6px}
+.zaehl td{padding:8px 0;border-top:1px solid var(--rand);text-align:right}
+.zaehl th:first-child,.zaehl td:first-child{text-align:left}
 
 /* ---- Regler ---- */
 .gruppe{background:var(--karte);border-radius:18px;margin-top:10px;padding:0 16px}
@@ -362,25 +377,32 @@ dialog .knopf:first-child{background:#363b45}
     <div class="karte" style="margin-top:4px">
       <h2>Spieler in BedWars <small id="bwStand"></small></h2>
       <div id="bwJetzt">–</div>
-      <div class="warnung" id="bwWarnung" style="display:none"></div>
       <div class="unter" id="bwUnter">Lädt …</div>
+      <div class="warnung" id="bwWarnung" style="display:none"></div>
+      <button class="knopf" id="btnZaehlen" style="margin-top:14px"><svg class="i"><use href="#i-neu"/></svg><span id="btnZaehlenText">Jetzt zählen</span></button>
+      <p class="hinweis" id="zaehlHinweis" role="status"></p>
+    </div>
+    <div class="karte">
+      <h2>Lobbys <small id="bwLobSumme"></small></h2>
+      <div class="lobzahl" id="bwLobbys"></div>
+      <div class="unter" id="bwLobText"></div>
     </div>
     <div class="karte diagramm">
-      <h2>Verlauf</h2>
-      <div class="seg" id="bwBereich"><button data-r="r24h" class="an">24 Std.</button><button data-r="r7d">Woche</button><button data-r="r30d">Monat</button><button data-r="rall">Alles</button></div>
-      <div class="werte"><div><b id="bwAvg">–</b><span>Schnitt</span></div><div><b id="bwMax">–</b><span id="bwMaxZ">Höchstwert</span></div><div><b id="bwMin">–</b><span id="bwMinZ">Tiefstwert</span></div></div>
-      <div class="chartbox" id="bwChartBox"><div id="bwChart"></div><div class="tip" id="bwTip"></div></div>
+      <h2>Verlauf <small id="bwWas"></small></h2>
+      <div class="seg" id="bwArt"><button data-a="g">Gesamt</button><button data-a="l">Alle Lobbys</button><button data-a="n" hidden></button></div>
+      <div class="seg" id="bwBereich" style="margin-top:8px"><button data-r="r24h">24 Std.</button><button data-r="r7d">Woche</button><button data-r="r30d">Monat</button><button data-r="rall">Alles</button></div>
+      <div class="werte" id="bwWerte"><div><b id="bwAvg">–</b><span>Schnitt</span></div><div><b id="bwMax">–</b><span id="bwMaxZ">Max</span></div><div><b id="bwMin">–</b><span id="bwMinZ">Min</span></div></div>
+      <div class="chartbox" id="bwChartBox" style="margin-top:14px"><div id="bwChart"></div><div class="tip" id="bwTip"></div></div>
+      <div class="hinweis">Ist die Linie unterbrochen, war der Bot in der Zeit in keiner Lobby.</div>
     </div>
     <div class="karte diagramm">
       <h2>Typischer Tag <small>letzte 30 Tage</small></h2>
       <div class="chartbox" id="bwTagBox"><div id="bwTag"></div><div class="tip" id="bwTagTip"></div></div>
       <div class="unter" id="bwTagText"></div>
     </div>
-    <div class="karte">
-      <h2>Ganz Hypixel <small id="bwGesamt"></small></h2>
-      <div id="bwSpiele"></div>
-    </div>
-    <p class="hinweis" id="bwQuelle" style="margin:14px 2px"></p>
+    <div class="karte" id="bwModiKarte"><h2>Modi</h2><div id="bwModi"></div></div>
+    <div class="karte" id="bwSpieleKarte"><h2>Alle Spiele <small>aus dem Spiele-Menü</small></h2><div id="bwSpiele"></div></div>
+    <div class="karte" id="bwListeKarte"><h2>Letzte Zählungen <small id="bwAnzahl"></small></h2><table class="zaehl" id="bwListe"></table></div>
   </section>
 
   <!-- ===== Bot-Aktivitaet ===== -->
@@ -824,6 +846,8 @@ function zeichneAlles() {
   pcKnoepfe();
 
   modAntwort(zeilen);
+  bwAntwort(zeilen);
+  if (aktuelleSeite === 'bw') { if ((modLive() || { feld: 0 }).feld !== bwHier) bwZeichnen(); else bwZaehlStand(); }
 
   // --- Log ---
   $('kurzLog').innerHTML = zeilen.slice(-5).reverse().map(z => zeileHtml(z)).join('') || '<p class="leer">Noch keine Einträge. Läuft der Bot?</p>';
@@ -1146,13 +1170,14 @@ const REGLER = [
   { k: 'BuchKlickWarteMaxMs', l: 'Warten vor dem Klick – max', min: 0, max: 8000, step: 100, fakt: 1000, e: 's' },
   { g: 'Sonstiges' },
   { k: 'ScreenshotAlleMinuten', l: 'Screenshot alle (0 = aus)', min: 0, max: 240, step: 5, e: 'min' },
+  { k: 'ZaehlenAlleMinuten', l: 'BedWars-Spieler zählen alle (0 = aus)', min: 0, max: 60, step: 1, e: 'min' },
   { k: 'MenueMinGleich', l: 'Menü-Erkennung: Mindest-Übereinstimmung', min: 0.5, max: 1, step: 0.01, fakt: 0.01, e: '%' },
   { k: 'MenueMaxOffenSek', l: 'Menü automatisch schließen nach', min: 5, max: 120, step: 1, e: 's' },
 ];
 let reglerStd = null, reglerWerte = {}, reglerOffen = {}, reglerTimer = 0;
 const reglerText = (r, v) => r.e === '%' ? Math.round(v * 100) + ' %' : (r.fakt ? (v / r.fakt).toLocaleString('de-DE', { maximumFractionDigits: 2 }) : v) + (r.e ? ' ' + r.e : '');
 // Diese Regler benutzt die Mod. Die uebrigen gehoeren zum alten Bot.
-const MOD_REGLER = ['JoinErkennung', 'JoinPauseMinMs', 'BuchJaKlicken', 'BuchPausiertBot', 'BuchKlickWarteMinMs', 'ScreenshotAlleMinuten'];
+const MOD_REGLER = ['JoinErkennung', 'JoinPauseMinMs', 'BuchJaKlicken', 'BuchPausiertBot', 'BuchKlickWarteMinMs', 'ScreenshotAlleMinuten', 'ZaehlenAlleMinuten'];
 const aufgeklappt = new Set(['mod', 'Nachrichten']);
 async function reglerLaden() {
   if (!fbAn()) { $('reglerListe').innerHTML = '<p class="leer" style="margin-top:16px">Trag erst unter „App“ deine Verbindung ein.</p>'; return; }
@@ -1251,63 +1276,65 @@ $('shotListe').onclick = e => { const k = e.target.dataset.k; if (k) shotZeigen(
 $('shotBild').onclick = () => $('shotBild').classList.toggle('gross');
 setInterval(() => { if (!document.hidden && aktuelleSeite === 'home') shotsLaden(); }, 60000);
 
-// ===================== BedWars =====================
-const SPIELNAMEN = { BEDWARS: 'Bed Wars', SKYBLOCK: 'SkyBlock', IDLE: 'Idle', HOUSING: 'Housing', ARCADE: 'Arcade', LIMBO: 'Limbo', SMP: 'SMP', DUELS: 'Duels', BUILD_BATTLE: 'Build Battle', MURDER_MYSTERY: 'Murder Mystery', MAIN_LOBBY: 'Hauptlobby', PIT: 'The Pit', SKYWARS: 'SkyWars', TNTGAMES: 'TNT Games', PROTOTYPE: 'Prototype', WOOL_GAMES: 'Wool Games', UHC: 'UHC', MCGO: 'Cops and Crims', SURVIVAL_GAMES: 'Blitz SG', LEGACY: 'Classic', REPLAY: 'Replay', WALLS3: 'Mega Walls', SUPER_SMASH: 'Smash Heroes', BATTLEGROUND: 'Warlords' };
-const BW_MODINAMEN = { BEDWARS_EIGHT_ONE: 'Solo', BEDWARS_EIGHT_TWO: 'Doppel', BEDWARS_FOUR_THREE: '3v3v3v3', BEDWARS_FOUR_FOUR: '4v4v4v4', BEDWARS_TWO_FOUR: '4v4' };
-let bwDaten = { live: lade('mcbot-bwlive', null) };
-let bwV = lade('mcbot-bwv', []);             // Verlauf: [[unixSek, bedwars, gesamt], ...]
-let bwBereich = lade('mcbot-bwb', 'r24h');
-let bwGeholt = {};
+// ===================== BedWars (zaehlt die Mod direkt im Spiel) =====================
 const zahl = n => n == null ? '–' : Math.round(n).toLocaleString('de-DE');
+const MODUSNAMEN = { solo: 'Solo', doubles: 'Doppel', practice: 'Übung', '40v40 castle v2': 'Castle 40v40', 'duels bed wars': 'BedWars-Duell' };
 const BW_SPANNE = { r24h: 86400, r7d: 7 * 86400, r30d: 30 * 86400, rall: Infinity };
-const bwPunkte = bereich => { const grenze = Date.now() / 1000 - BW_SPANNE[bereich]; return bwV.filter(x => x[0] >= grenze); };
+const LUECKE = 20 * 60;                      // laenger nicht gezaehlt = Luecke in der Linie
+['mcbot-bwlive', 'mcbot-bwv'].forEach(k => localStorage.removeItem(k));   // Zwischenspeicher der frueheren GitHub-Zahlen
+let bwJetzt = lade('mcbot-zjetzt', null);    // { t, bw, lobbys: [[nr, spieler, plaetze]], modi: [[name, n]], spiele: [[name, n]] }
+let bwV = lade('mcbot-zv', []);              // Verlauf: [[unixSek, gesamt, { lobbyNr: spieler } oder 0, summe aller Lobbys], ...]
+let bwBereich = lade('mcbot-bwb', 'r24h');
+let bwArt = 'g';                             // 'g' gesamt, 'l' alle Lobbys, Zahl = eine Lobby
+let bwLobby = 0, bwGeholt = 0, bwHier = 0;
 
-async function bwHolen(teil) {
-  if (!fbAn()) return;
-  if (bwGeholt[teil] && Date.now() - bwGeholt[teil] < 60e3) return;
-  bwGeholt[teil] = Date.now();
+const bwWert = x => bwArt === 'g' ? x[1] : bwArt === 'l' ? x[3] : x[2] ? x[2][bwArt] ?? null : null;
+const bwReihe = (bereich, wert) => { const ab = Date.now() / 1000 - BW_SPANNE[bereich]; return bwV.filter(x => x[0] >= ab).map(x => [x[0], wert(x)]).filter(x => x[1] != null); };
+
+async function bwHolen(sofort) {
+  if (!fbAn() || !sofort && Date.now() - bwGeholt < 20e3) return;
+  bwGeholt = Date.now();
   try {
-    if (teil === 'live') {
-      const r = await fetch(fbBasis() + 'bedwars/live.json'); if (!r.ok) throw 0;
-      const j = await r.json(); if (j) { bwDaten.live = j; speichere('mcbot-bwlive', j); }
-    } else {
-      // nur neue Punkte seit dem letzten bekannten holen
-      const ab = bwV.length ? bwV[bwV.length - 1][0] + 1 : 0;
-      const r = await fetch(`${fbBasis()}bedwars/verlauf.json?orderBy=%22$key%22&startAt=%22${ab}%22`); if (!r.ok) throw 0;
-      const j = await r.json();
-      if (j) {
-        for (const [k, v] of Object.entries(j)) if (Array.isArray(v)) bwV.push([+k, v[0], v[1]]);
-        bwV.sort((a, b) => a[0] - b[0]);
-        if (bwV.length > 60000) bwV = bwV.slice(-60000);
-        speichere('mcbot-bwv', bwV);
+    const ab = bwV.length ? bwV[bwV.length - 1][0] + 1 : 0;   // nur neue Punkte holen
+    const [a, b] = await Promise.all([fetch(fbBasis() + 'bedwars/jetzt.json'), fetch(`${fbBasis()}bedwars/zaehlung.json?orderBy=%22$key%22&startAt=%22${ab}%22`)]);
+    if (!a.ok || !b.ok) throw 0;
+    const live = await a.json(), neu = await b.json();
+    if (live) { bwJetzt = live; speichere('mcbot-zjetzt', live); }
+    if (neu) {
+      for (const [k, v] of Object.entries(neu)) {
+        if (!v || +k < ab) continue;
+        // Firebase macht aus { "1": 20, "2": 31 } eine Liste mit Luecken, darum beides lesen
+        const l = Object.fromEntries(Object.entries(v.l || {}).filter(([, n]) => n != null)), n = Object.values(l);
+        bwV.push([+k, v.g ?? null, n.length ? l : 0, n.length ? n.reduce((s, x) => s + x, 0) : null]);
       }
+      bwV.sort((x, y) => x[0] - y[0]);
+      const alt = Date.now() / 1000 - 35 * 86400;             // aeltere Punkte ohne die einzelnen Lobbys merken, das spart Platz
+      bwV = bwV.slice(-60000).map(x => x[0] < alt && x[2] ? [x[0], x[1], 0, x[3]] : x);
+      speichere('mcbot-zv', bwV);
     }
-  } catch { bwGeholt[teil] = 0; }
+  } catch { bwGeholt = 0; }
 }
-async function bwAktualisieren() {
+async function bwAktualisieren(sofort) {
   if (aktuelleSeite !== 'bw') return;
-  await Promise.all([bwHolen('live'), bwHolen('verlauf')]);
+  await bwHolen(sofort);
   bwZeichnen();
 }
 
 // Punkte auf hoechstens n Abschnitte mitteln -> [{t, avg, min, max}]
-function bwAbschnitte(punkte, n) {
-  const p = punkte.filter(x => x[1] != null);
+function bwAbschnitte(p, n) {
   if (!p.length) return [];
-  const t0 = p[0][0], t1 = p[p.length - 1][0];
-  const anz = Math.min(n, p.length), breite = Math.max(1, (t1 - t0) / anz);
-  const ab = [];
+  const t0 = p[0][0], t1 = p[p.length - 1][0], breite = Math.max(1, (t1 - t0) / n), ab = [];
   for (const [t, v] of p) {
-    const i = Math.min(anz - 1, Math.floor((t - t0) / breite));
+    const i = Math.min(n - 1, Math.floor((t - t0) / breite));
     const a = ab[i] || (ab[i] = { t: 0, s: 0, n: 0, min: Infinity, max: -Infinity });
     a.t += t; a.s += v; a.n++; a.min = Math.min(a.min, v); a.max = Math.max(a.max, v);
   }
   return ab.filter(Boolean).map(a => ({ t: a.t / a.n, avg: a.s / a.n, min: a.min, max: a.max }));
 }
 function schoeneSkala(lo, hi) {
-  const roh = (hi - lo) / 4 || 1, pot = Math.pow(10, Math.floor(Math.log10(roh)));
-  const schritt = [1, 2, 2.5, 5, 10].map(f => f * pot).find(s => s >= roh);
-  const a = Math.floor(lo / schritt) * schritt, b = Math.ceil(hi / schritt) * schritt;
+  const roh = Math.max(1, (hi - lo) / 4), pot = Math.pow(10, Math.floor(Math.log10(roh)));
+  const schritt = [1, 2, 2.5, 5, 10].map(f => f * pot).find(s => s >= roh && Number.isInteger(s));
+  const a = Math.floor(lo / schritt) * schritt, b = Math.max(a + schritt, Math.ceil(hi / schritt) * schritt);
   const ticks = []; for (let v = a; v <= b + 1e-9; v += schritt) ticks.push(v);
   return { a, b, ticks };
 }
@@ -1315,121 +1342,171 @@ function bwZeitText(t, bereich, kurz) {
   const d = new Date(t * 1000);
   if (bereich === 'r24h') return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   if (bereich === 'r7d') return kurz ? d.toLocaleDateString('de-DE', { weekday: 'short' }) : d.toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  if (bereich === 'r30d') return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + (kurz ? '' : ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }));
-  return kurz ? d.toLocaleDateString('de-DE', { month: 'short', year: '2-digit' }) : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + (kurz ? '' : ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }));
 }
 
 let bwLinie = [];
-function bwLinienDiagramm(ab, bereich) {
-  const W = 340, H = 180, L = 40, R = 8, O = 10, U = 20;
-  if (ab.length < 2) return '<p class="leer">Noch keine Daten.</p>';
+function bwLinienDiagramm(p) {
+  bwLinie = [];
+  if (!p.length) return `<p class="leer">${bwV.length ? 'In diesem Zeitraum wurde nicht gezählt.' : 'Noch keine Zählung. Sobald der Bot in einer BedWars-Lobby steht, geht es los.'}</p>`;
+  const spanne = p[p.length - 1][0] - p[0][0];
+  if (p.length < 2) return '<p class="leer">Erst eine Zählung. Ab der zweiten siehst du hier eine Linie.</p>';
+  const ab = bwAbschnitte(p, bwBereich === 'r24h' ? 150 : 220);
+  const W = 340, H = 180, L = 40, R = 10, O = 10, U = 20, farbe = bwArt === 'g' ? 'var(--reihe1)' : 'var(--reihe2)';
   const lo = Math.min(...ab.map(a => a.min)), hi = Math.max(...ab.map(a => a.max));
-  const sk = schoeneSkala(Math.max(0, lo - (hi - lo) * 0.05), hi);
+  const sk = schoeneSkala(Math.max(0, lo - (hi - lo) * .05), hi);
   const t0 = ab[0].t, t1 = ab[ab.length - 1].t;
-  const X = t => L + (W - L - R) * (t - t0) / ((t1 - t0) || 1);
-  const Y = v => O + (H - O - U) * (1 - (v - sk.a) / ((sk.b - sk.a) || 1));
-  let svg = `<svg class="d" viewBox="0 0 ${W} ${H}" role="img" aria-label="BedWars-Spieler im Verlauf">`;
-  for (const v of sk.ticks) svg += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rand)" stroke-width="1"/><text x="${L - 5}" y="${Y(v) + 3}" text-anchor="end">${v >= 1000 ? (v / 1000).toLocaleString('de-DE') + 'k' : v}</text>`;
-  // Spanne min-max als Flaeche, Durchschnitt als Linie
-  const band = ab.map(a => `${X(a.t).toFixed(1)},${Y(a.max).toFixed(1)}`).join(' ') + ' ' + ab.slice().reverse().map(a => `${X(a.t).toFixed(1)},${Y(a.min).toFixed(1)}`).join(' ');
-  if (ab.some(a => a.max > a.min)) svg += `<polygon points="${band}" fill="var(--reihe1)" opacity=".16"/>`;
-  svg += `<polyline points="${ab.map(a => `${X(a.t).toFixed(1)},${Y(a.avg).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--reihe1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-  // x-Beschriftung: 5 Marken
-  for (let i = 0; i < 5; i++) { const t = t0 + (t1 - t0) * i / 4; svg += `<text x="${X(t)}" y="${H - 5}" text-anchor="${i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}">${bwZeitText(t, bereich, true)}</text>`; }
-  svg += `<line id="bwKreuz" x1="0" x2="0" y1="${O}" y2="${H - U}" stroke="var(--grau)" stroke-width="1" style="display:none"/><circle id="bwPunkt" r="5" fill="var(--reihe1)" stroke="var(--karte)" stroke-width="2" style="display:none"/>`;
+  const X = t => L + (W - L - R) * (t - t0) / ((t1 - t0) || 1), Y = v => O + (H - O - U) * (1 - (v - sk.a) / (sk.b - sk.a));
+  let svg = `<svg class="d" viewBox="0 0 ${W} ${H}" role="img" aria-label="${$('bwWas').textContent}: Spieler im Verlauf">`;
+  for (const v of sk.ticks) svg += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rand)" stroke-width="1"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${sk.b >= 10000 && v ? (v / 1000).toLocaleString('de-DE') + 'k' : zahl(v)}</text>`;
+  // War der Bot zwischendurch weg, wird die Linie unterbrochen statt geraten
+  const stuecke = [[]], grenze = Math.max(LUECKE, 3 * spanne / (bwBereich === 'r24h' ? 150 : 220));
+  ab.forEach((a, i) => { if (i && a.t - ab[i - 1].t > grenze) stuecke.push([]); stuecke[stuecke.length - 1].push(a); });
+  for (const s of stuecke) {
+    const pt = (a, v) => `${X(a.t).toFixed(1)},${Y(v).toFixed(1)}`;
+    if (s.length === 1) { svg += `<circle cx="${X(s[0].t).toFixed(1)}" cy="${Y(s[0].avg).toFixed(1)}" r="3" fill="${farbe}"/>`; continue; }
+    if (s.some(a => a.max > a.min)) svg += `<polygon points="${s.map(a => pt(a, a.max)).join(' ')} ${s.slice().reverse().map(a => pt(a, a.min)).join(' ')}" fill="${farbe}" opacity=".16"/>`;
+    svg += `<polyline points="${s.map(a => pt(a, a.avg)).join(' ')}" fill="none" stroke="${farbe}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  const art = bwBereich !== 'r24h' && spanne < 2 * 86400 ? 'r24h' : bwBereich, marken = spanne < 600 ? 2 : 4;
+  for (let i = 0; i <= marken; i++) svg += `<text x="${X(t0 + (t1 - t0) * i / marken)}" y="${H - 5}" text-anchor="${i === 0 ? 'start' : i === marken ? 'end' : 'middle'}">${bwZeitText(t0 + (t1 - t0) * i / marken, art, true)}</text>`;
+  svg += `<line id="bwKreuz" x1="0" x2="0" y1="${O}" y2="${H - U}" stroke="var(--grau)" stroke-width="1" style="display:none"/><circle id="bwPunkt" r="5" fill="${farbe}" stroke="var(--karte)" stroke-width="2" style="display:none"/>`;
   bwLinie = ab.map(a => ({ x: X(a.t), y: Y(a.avg), a }));
   return svg + '</svg>';
 }
 function bwHover(ev) {
-  const box = $('bwChartBox'), svg = box.querySelector('svg'); if (!svg || !bwLinie.length) return;
+  const svg = $('bwChartBox').querySelector('svg'); if (!svg || !bwLinie.length) return;
   const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * 340 / r.width;
   let best = bwLinie[0]; for (const p of bwLinie) if (Math.abs(p.x - x) < Math.abs(best.x - x)) best = p;
-  const k = svg.querySelector('#bwKreuz'), pt = svg.querySelector('#bwPunkt');
+  const k = svg.querySelector('#bwKreuz'), pt = svg.querySelector('#bwPunkt'), a = best.a, tip = $('bwTip');
   k.setAttribute('x1', best.x); k.setAttribute('x2', best.x); k.style.display = '';
   pt.setAttribute('cx', best.x); pt.setAttribute('cy', best.y); pt.style.display = '';
-  const a = best.a, tip = $('bwTip');
-  tip.innerHTML = `<b>${zahl(a.avg)}</b> Spieler<br><span style="color:var(--grau)">${bwZeitText(a.t, bwBereich)}${a.max > a.min ? `<br>${zahl(a.min)} – ${zahl(a.max)}` : ''}</span>`;
+  tip.innerHTML = `<b>${zahl(a.avg)}</b> Spieler<br><span style="color:var(--grau)">${bwZeitText(a.t, bwBereich === 'rall' ? 'r30d' : bwBereich)}${a.max > a.min ? `<br>${zahl(a.min)} – ${zahl(a.max)}` : ''}</span>`;
   tip.style.display = 'block';
   tip.style.left = Math.min(Math.max(best.x * r.width / 340, 60), r.width - 60) + 'px';
 }
-function bwHoverWeg() { $('bwTip').style.display = 'none'; const s = $('bwChartBox').querySelector('svg'); if (s) { s.querySelector('#bwKreuz').style.display = 'none'; s.querySelector('#bwPunkt').style.display = 'none'; } }
+function bwHoverWeg() { $('bwTip').style.display = 'none'; $('bwChartBox').querySelectorAll('#bwKreuz,#bwPunkt').forEach(e => e.style.display = 'none'); }
 $('bwChartBox').addEventListener('pointermove', bwHover);
 $('bwChartBox').addEventListener('pointerdown', bwHover);
 $('bwChartBox').addEventListener('pointerleave', bwHoverWeg);
 
 let bwStunden = [];
 function bwTagDiagramm() {
-  const p = bwPunkte('r30d').filter(x => x[1] != null);
-  if (p.length < 24) { $('bwTagText').textContent = ''; return '<p class="leer">Dafür fehlen noch Daten. Nach ein paar Stunden siehst du hier, wann am meisten los ist.</p>'; }
   const s = new Array(24).fill(0), n = new Array(24).fill(0);
-  for (const [t, v] of p) { const h = new Date(t * 1000).getHours(); s[h] += v; n[h]++; }
-  bwStunden = s.map((v, i) => n[i] ? v / n[i] : 0);
-  const W = 340, H = 140, L = 4, U = 18, O = 8, max = Math.max(...bwStunden) || 1, b = (W - L) / 24, jetzt = new Date().getHours();
+  for (const [t, v] of bwReihe('r30d', x => x[1])) { const h = new Date(t * 1000).getHours(); s[h] += v; n[h]++; }
+  bwStunden = s.map((v, i) => n[i] ? v / n[i] : null);
+  const da = bwStunden.filter(v => v != null), offen = 6 - da.length;
+  if (offen > 0) { bwStunden = []; $('bwTagText').textContent = ''; return `<p class="leer">Hier siehst du später, wann am meisten los ist. Dafür fehlen noch Zählungen aus ${offen} verschiedenen Stunden.</p>`; }
+  const W = 340, H = 140, L = 4, U = 18, O = 8, max = Math.max(...da) || 1, b = (W - L) / 24, jetzt = new Date().getHours();
   let svg = `<svg class="d" viewBox="0 0 ${W} ${H}" role="img" aria-label="Durchschnittliche BedWars-Spieler pro Uhrzeit">`;
   bwStunden.forEach((v, h) => {
-    const hh = (H - U - O) * v / max, x = L + h * b;
-    svg += `<path d="M${x + 1},${H - U} v${-(hh - 4)} q0,-4 4,-4 h${b - 10} q4,0 4,4 v${hh - 4} z" fill="${h === jetzt ? 'var(--reihe1)' : '#4a5a55'}"/>`;
+    const x = L + h * b;
+    if (v != null) { const hh = Math.max(5, (H - U - O) * v / max); svg += `<path d="M${x + 1},${H - U} v${-(hh - 4)} q0,-4 4,-4 h${b - 10} q4,0 4,4 v${hh - 4} z" fill="${h === jetzt ? 'var(--reihe1)' : '#4a5a55'}"/>`; }
     if (h % 3 === 0) svg += `<text x="${x + b / 2}" y="${H - 4}" text-anchor="middle">${h}</text>`;
   });
-  const top = bwStunden.indexOf(Math.max(...bwStunden)), tief = bwStunden.indexOf(Math.min(...bwStunden.filter(Boolean)));
-  $('bwTagText').textContent = `Am meisten ist um ${top} Uhr los (${zahl(bwStunden[top])}), am wenigsten um ${tief} Uhr (${zahl(bwStunden[tief])}). Grün ist jetzt.`;
+  const top = bwStunden.indexOf(Math.max(...da)), tief = bwStunden.indexOf(Math.min(...da));
+  $('bwTagText').textContent = `Am meisten ist um ${top} Uhr los (${zahl(bwStunden[top])}), am wenigsten um ${tief} Uhr (${zahl(bwStunden[tief])}).${bwStunden[jetzt] != null ? ' Grün ist jetzt.' : ''}${da.length < 24 ? ' Fehlt ein Balken, hat der Bot zu der Zeit noch nie gezählt.' : ''}`;
   return svg + '</svg>';
 }
 function bwTagHover(ev) {
-  const svg = $('bwTagBox').querySelector('svg'); if (!svg || !bwStunden.length) return;
-  const r = svg.getBoundingClientRect(), h = Math.min(23, Math.max(0, Math.floor(((ev.clientX - r.left) * 340 / r.width - 4) / ((340 - 4) / 24))));
-  const tip = $('bwTagTip');
-  tip.innerHTML = `<b>${zahl(bwStunden[h])}</b> Ø<br><span style="color:var(--grau)">${h}–${h + 1} Uhr</span>`;
-  tip.style.display = 'block'; tip.style.left = Math.min(Math.max((4 + (h + .5) * (336 / 24)) * r.width / 340, 45), r.width - 45) + 'px';
+  const svg = $('bwTagBox').querySelector('svg'), tip = $('bwTagTip'); if (!svg || !bwStunden.length) return;
+  const r = svg.getBoundingClientRect(), h = Math.min(23, Math.max(0, Math.floor(((ev.clientX - r.left) * 340 / r.width - 4) / 14)));
+  tip.innerHTML = `<b>${bwStunden[h] == null ? 'nicht gezählt' : zahl(bwStunden[h])}</b><br><span style="color:var(--grau)">${h} bis ${h + 1} Uhr</span>`;
+  tip.style.display = 'block'; tip.style.left = Math.min(Math.max((4 + (h + .5) * 14) * r.width / 340, 55), r.width - 55) + 'px';
 }
 $('bwTagBox').addEventListener('pointermove', bwTagHover);
 $('bwTagBox').addEventListener('pointerdown', bwTagHover);
 $('bwTagBox').addEventListener('pointerleave', () => $('bwTagTip').style.display = 'none');
 
+const bwBalken = (liste, hell) => { const max = Math.max(1, ...liste.map(x => x[1])); return liste.map(([k, v]) => `<div class="spiel${hell(k) ? ' bw' : ''}"><span>${esc(k)}</span><div class="bar" style="width:${Math.max(2, 100 * v / max)}%"></div><span>${zahl(v)}</span></div>`).join(''); };
+const umlaute = t => t.replace(/aehl/g, 'ähl').replace(/Menue/g, 'Menü').replace(/laeuft/g, 'läuft');
+
+function bwZaehlStand() {
+  const s = modLive(), kann = s && s.zaehlenAlle != null, grund = kann ? s.zaehlenNicht || '' : '', afk = /AFK/.test(grund);
+  let w = '';
+  if (!fbAn()) w = 'Trag in den Optionen erst deine Verbindung ein.';
+  else if (!s) w = 'Minecraft ist gerade nicht mit dem Bot verbunden.' + (bwJetzt ? ' Das sind die letzten Zahlen.' : '');
+  else if (!kann) w = 'Zum Zählen braucht Minecraft die Mod ab Version 1.3.0.';
+  else if (grund) w = `Gerade wird nicht gezählt: ${umlaute(grund)}.`;
+  else if (!s.zaehlenAlle) w = 'Das automatische Zählen ist in den Optionen ausgeschaltet.';
+  $('bwWarnung').style.display = w ? 'block' : 'none';
+  $('bwWarnung').textContent = w;
+  $('btnZaehlen').disabled = !kann || !!bwWartet || !!grund && !afk;
+  $('btnZaehlenText').textContent = bwWartet ? 'Zählt …' : afk ? 'In die Lobby gehen und zählen' : 'Jetzt zählen';
+}
+let bwWartet = null;
+$('btnZaehlen').onclick = async () => {
+  bwWartet = { ab: logZeilen().length, bis: Date.now() + 45000 };
+  $('zaehlHinweis').textContent = '';
+  bwZaehlStand();
+  try { await befehl('zaehlen'); } catch { bwWartet = null; $('zaehlHinweis').textContent = 'Nicht gesendet. Prüf dein Internet.'; bwZaehlStand(); }
+};
+function bwAntwort(zeilen) {
+  if (!bwWartet) return;
+  const a = zeilen.slice(bwWartet.ab).filter(z => /^(Zaehlen|Gezaehlt)/.test(z.text)).pop();
+  if (a) $('zaehlHinweis').textContent = umlaute(a.text);
+  if (a && !/ich gehe erst/.test(a.text)) { bwWartet = null; bwAktualisieren(true); }
+  else if (Date.now() > bwWartet.bis) { bwWartet = null; $('zaehlHinweis').textContent = 'Keine Antwort. Läuft Minecraft noch?'; }
+  bwZaehlStand();
+}
+
 function bwZeichnen() {
-  if (!fbAn()) { $('bwUnter').textContent = 'Erst in den Optionen Firebase eintragen.'; return; }
-  const live = bwDaten.live;
-  if (live && live.bw != null) {
-    $('bwJetzt').innerHTML = pixelZahl(live.bw);
-    $('bwJetzt').classList.toggle('alt', Date.now() - live.t > 7200000);
-    const alt = Math.round((Date.now() - live.t) / 60000);
-    $('bwStand').textContent = alt < 1 ? 'gerade eben' : alt < 90 ? `vor ${alt} Min` : 'Stand ' + zeit(live.t / 1000, true);
-    $('bwWarnung').style.display = alt > 120 ? 'block' : 'none';
-    $('bwWarnung').textContent = 'Diese Zahlen sind alt. Der Sammler auf GitHub liefert seit ' + zeit(live.t / 1000, true) + ' Uhr nichts mehr.';
-    let unter = `${(100 * live.bw / live.total).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % von ${zahl(live.total)} auf Hypixel`;
-    const p24 = bwPunkte('r24h').filter(x => x[1] != null);
-    if (p24.length > 2 && Date.now() / 1000 - p24[0][0] > 20 * 3600) {
-      const vor = p24[0][1], d = (live.bw - vor) / vor * 100;
-      unter += ` · <span class="${d >= 0 ? 'auf' : 'ab'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %</span> zu gestern`;
+  bwZaehlStand();
+  const j = bwJetzt, lobbys = j && j.lobbys || [], s = modLive(), hier = bwHier = s ? s.feld : 0;
+  if (j) {
+    const alt = Math.round((Date.now() - j.t) / 60000), summe = lobbys.reduce((x, l) => x + l[1], 0);
+    $('bwJetzt').innerHTML = j.bw != null ? pixelZahl(j.bw) : lobbys.length ? pixelZahl(summe) : '–';
+    $('bwJetzt').classList.toggle('alt', alt > 60);
+    $('bwStand').textContent = alt < 1 ? 'gerade eben' : alt < 90 ? `vor ${alt} Min` : zeit(j.t / 1000, true);
+    let u = j.bw == null ? 'Nur in den Lobbys gezählt.' : '';
+    // Vergleich mit derselben Uhrzeit gestern, sonst mit der Zaehlung davor
+    const g = bwV.filter(x => x[1] != null && x[0] < j.t / 1000 - 30), ziel = j.t / 1000 - 86400;
+    const gestern = g.filter(x => Math.abs(x[0] - ziel) < 2700).sort((a, b) => Math.abs(a[0] - ziel) - Math.abs(b[0] - ziel))[0], vor = gestern || g[g.length - 1];
+    if (j.bw != null && vor && j.bw !== vor[1]) {
+      const d = j.bw - vor[1];
+      u = `<span class="${d > 0 ? 'auf' : 'ab'}">${d > 0 ? '▲' : '▼'} ${zahl(Math.abs(d))}</span> ${gestern ? 'zu gestern um diese Zeit' : 'seit ' + zeit(vor[0], true)}`;
     }
-    // BedWars-Modi
-    const modi = Object.entries(live.bwModi || {}).map(([k, v]) => [k, typeof v === 'number' ? v : 0]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    if (modi.length) {
-      const mm = modi[0][1];
-      unter += `<div style="margin-top:10px">${modi.map(([k, v]) => `<div class="spiel bw"><span>${esc(BW_MODINAMEN[k] || k.replace('BEDWARS_', '').replace(/_/g, ' ').toLowerCase())}</span><div class="bar" style="width:${Math.max(2, 100 * v / mm)}%"></div><span>${zahl(v)}</span></div>`).join('')}</div>`;
-    }
-    $('bwUnter').innerHTML = unter;
-    // alle Spiele
-    const spiele = Object.entries(live.modi || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const max = spiele.length ? spiele[0][1] : 1;
-    $('bwGesamt').textContent = zahl(live.total) + ' online';
-    $('bwSpiele').innerHTML = spiele.map(([k, v]) => `<div class="spiel${k === 'BEDWARS' ? ' bw' : ''}"><span>${esc(SPIELNAMEN[k] || k)}</span><div class="bar" style="width:${Math.max(2, 100 * v / max)}%"></div><span>${zahl(v)}</span></div>`).join('');
-  } else $('bwUnter').textContent = 'Noch keine Daten. Der Sammler auf GitHub läuft alle 10 Minuten.';
+    $('bwUnter').innerHTML = u || 'Alle Spieler in BedWars, in Lobbys und Runden.';
+    $('bwLobSumme').textContent = lobbys.length ? `${zahl(summe)} Spieler in ${lobbys.length}` : '';
+  } else { $('bwJetzt').textContent = '–'; $('bwUnter').textContent = 'Noch nichts gezählt.'; }
+
+  // Lobbys: je voller, desto hoeher der blaue Stand
+  const meiste = Math.max(1, ...lobbys.map(l => l[1]));
+  $('bwLobbys').innerHTML = lobbys.map(([nr, n, p]) => `<button data-l="${nr}" class="${bwArt === nr ? 'an' : ''}" style="--v:${Math.round(100 * n / (p || meiste))}%" aria-label="Lobby ${nr}: ${n}${p ? ' von ' + p : ''} Spieler, Verlauf zeigen"><small class="${nr === hier ? 'ich' : ''}">${nr}</small><b>${n}</b></button>`).join('');
+  if (lobbys.length) {
+    const voll = lobbys.reduce((a, b) => b[1] > a[1] ? b : a), leer = lobbys.reduce((a, b) => b[1] < a[1] ? b : a);
+    $('bwLobText').textContent = `Am vollsten ist Lobby ${voll[0]} mit ${voll[1]}${voll[2] ? ' von ' + voll[2] : ''}, am leersten Lobby ${leer[0]} mit ${leer[1]}.${lobbys.some(l => l[0] === hier) ? ' Grün markiert ist deine Lobby.' : ''} Tipp auf eine Lobby für ihren Verlauf.`;
+  } else $('bwLobText').textContent = 'Hier stehen die Spieler jeder Lobby, sobald der Bot einmal gezählt hat.';
 
   // Verlauf
-  const roh = bwPunkte(bwBereich);
-  $('bwQuelle').textContent = 'Offizielle Hypixel-Zahlen, alle 10 Minuten gesammelt' + (bwV.length ? ', Verlauf seit ' + new Date(bwV[0][0] * 1000).toLocaleDateString('de-DE') : '') + '.';
-  const ab = bwAbschnitte(roh, bwBereich === 'r24h' ? 150 : 220);
-  $('bwChart').innerHTML = bwLinienDiagramm(ab, bwBereich);
-  const werte = roh.filter(x => x[1] != null);
-  if (werte.length) {
-    const mx = werte.reduce((a, b) => b[1] > a[1] ? b : a), mn = werte.reduce((a, b) => b[1] < a[1] ? b : a);
-    $('bwAvg').textContent = zahl(werte.reduce((s, x) => s + x[1], 0) / werte.length);
-    $('bwMax').textContent = zahl(mx[1]); $('bwMaxZ').textContent = 'Max · ' + bwZeitText(mx[0], bwBereich === 'r24h' ? 'r24h' : 'r30d', bwBereich === 'rall');
-    $('bwMin').textContent = zahl(mn[1]); $('bwMinZ').textContent = 'Min · ' + bwZeitText(mn[0], bwBereich === 'r24h' ? 'r24h' : 'r30d', bwBereich === 'rall');
-  } else { $('bwAvg').textContent = $('bwMax').textContent = $('bwMin').textContent = '–'; }
+  document.querySelectorAll('#bwArt button').forEach(b => {
+    if (b.dataset.a === 'n') { b.hidden = !bwLobby; b.textContent = 'Lobby ' + bwLobby; }
+    b.classList.toggle('an', b.dataset.a === String(bwArt) || b.dataset.a === 'n' && typeof bwArt === 'number');
+  });
+  $('bwWas').textContent = bwArt === 'g' ? 'BedWars gesamt' : bwArt === 'l' ? 'alle Lobbys' : 'Lobby ' + bwArt;
+  const werte = bwReihe(bwBereich, bwWert);
+  $('bwChart').innerHTML = bwLinienDiagramm(werte);
+  $('bwWerte').style.display = werte.length > 1 ? '' : 'none';
+  if (werte.length > 1) {
+    const mx = werte.reduce((a, b) => b[1] > a[1] ? b : a), mn = werte.reduce((a, b) => b[1] < a[1] ? b : a), z = t => bwZeitText(t, bwBereich === 'r24h' ? 'r24h' : 'r30d', bwBereich !== 'r24h');
+    $('bwAvg').textContent = zahl(werte.reduce((x, w) => x + w[1], 0) / werte.length);
+    $('bwMax').textContent = zahl(mx[1]); $('bwMaxZ').textContent = 'Max · ' + z(mx[0]);
+    $('bwMin').textContent = zahl(mn[1]); $('bwMinZ').textContent = 'Min · ' + z(mn[0]);
+  }
   $('bwTag').innerHTML = bwTagDiagramm();
+
+  const modi = (j && j.modi || []).map(([k, v]) => [MODUSNAMEN[k.toLowerCase()] || k, v]).slice(0, 8), spiele = (j && j.spiele || []).slice(0, 12);
+  $('bwModiKarte').style.display = modi.length ? '' : 'none'; $('bwModi').innerHTML = bwBalken(modi, () => true);
+  $('bwSpieleKarte').style.display = spiele.length > 1 ? '' : 'none'; $('bwSpiele').innerHTML = bwBalken(spiele, k => /bed ?wars/i.test(k));
+
+  const letzte = bwV.slice(-8).reverse();
+  $('bwListeKarte').style.display = letzte.length ? '' : 'none';
+  $('bwAnzahl').textContent = bwV.length ? `${zahl(bwV.length)} seit ${new Date(bwV[0][0] * 1000).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}` : '';
+  $('bwListe').innerHTML = '<tr><th>Zeit</th><th>BedWars</th><th>in Lobbys</th></tr>' + letzte.map(x => `<tr><td>${zeit(x[0], true)}</td><td>${zahl(x[1])}</td><td>${zahl(x[3])}</td></tr>`).join('');
 }
+const bwArtSetzen = a => { bwArt = a; if (typeof a === 'number') bwLobby = a; bwHoverWeg(); bwZeichnen(); };
+$('bwLobbys').onclick = e => { const b = e.target.closest('button'); if (b) bwArtSetzen(+b.dataset.l === bwArt ? 'g' : +b.dataset.l); };
+$('bwArt').onclick = e => { const a = e.target.dataset.a; if (a) bwArtSetzen(a === 'n' ? bwLobby : a); };
 document.querySelectorAll('#bwBereich button').forEach(b => {
   b.classList.toggle('an', b.dataset.r === bwBereich);
   b.onclick = () => {
@@ -1438,7 +1515,7 @@ document.querySelectorAll('#bwBereich button').forEach(b => {
     bwHoverWeg(); bwZeichnen(); bwAktualisieren();
   };
 });
-setInterval(() => { if (!document.hidden) bwAktualisieren(); }, 60000);
+setInterval(() => { if (!document.hidden) bwAktualisieren(); }, 30000);
 
 // ===================== Start =====================
 zeigeSeite(einst.thema || fbAn() ? lade('mcbot-seite', 'home') : 'app');
